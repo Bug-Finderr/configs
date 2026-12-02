@@ -35,6 +35,7 @@ Every rule here is a hard requirement in all work and output: code, replies, pla
 - Use the tools, skills, MCPs and agents that fit the task, and run independent work in parallel across agents or background processes, down to the steps inside one agent's job; my time matters more than memory or tokens.
 - Never keep me waiting on a long job: anything over 2 minutes runs in the background and reports back when done, never through a sleep or until-loop.
 - Run lint, format, typecheck and tests once on the final code before a commit, not after each edit, and leave to the pre-commit hook whatever it already runs.
+- While an idea is still being picked, build only what I need to see to choose: no critic and fix rounds, test or check runs, measurements or option probes; the full check runs once, on the picked version.
 - When a change creates or reveals a nearby problem, fix it in the same pass and say so.
 - After renames, identity switches or config changes, search the whole project for stale references and fix them.
 - Work in the main checkout when it is clean; use a worktree only when other work is in progress there.
@@ -49,6 +50,7 @@ Every rule here is a hard requirement in all work and output: code, replies, pla
 - Sonnet or Haiku takes any task that doesn't need Opus-level judgement, such as work where the answer is found rather than composed: reading, extraction, capture, search, triage, mechanical edits and verification.
 - Every subagent and workflow agent gets its model set explicitly, by its own job: a workflow's capture, probe and verify agents run on Sonnet even when its build agents run on Opus.
 - Codex (gpt-6.1-sol) at high reasoning effort handles vision, image generation, bulk file work and independent reviews, screenshot critiques included; Opus triages what it finds.
+- Follow-ups on a Codex job, such as re-checking fixes from its review, resume its session by id (`codex exec resume <id>`, not `--last`, which can pick another session's run) so it keeps its context; start fresh only for unrelated work or when the read must not lean on earlier rounds.
 - Muse Wonder (`meta/muse-wonder` through opencode on OpenRouter) drafts user-facing copy and other low-effort writing; Opus checks the draft against Writing.
 
 ## Code
