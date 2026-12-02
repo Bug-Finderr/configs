@@ -1,0 +1,5 @@
+{
+  "name": "devsrv",
+  "private": true,
+  "bin": { "devsrv": "devsrv.ts" }
+}

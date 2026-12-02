@@ -17,6 +17,7 @@ Every rule in this file is a hard requirement in all circumstances and all outpu
 - Use tools and subagents where they materially improve coverage or speed. Tool count is not rigor. Independently verify material delegated findings before adopting them.
 - After renames, identity switches, or config changes, grep the entire project for stale references and fix/rm them before reporting done.
 - Never claim done without verification. Can't verify? Say "configured but untested".
+- Code reviews report only bugs that can realistically happen in production or that a user, or an agent acting as one, can exploit; over-protective asks, missing issue links the project rules don't require, and style are out of scope.
 - For UI and tasks that require taste/creativity, prefer using opus/fable in claude-code. It can provide an independent perspective for reviews and plans as well, but its output is evidence to verify, not a substitute for primary analysis.
 - Use `bunx @firecrawl/anydoc` to convert documents (Word, Excel, PowerPoint, EPUB, etc) into clean markdown for you to read easier.
 

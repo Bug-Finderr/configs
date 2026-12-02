@@ -26,23 +26,33 @@ Every rule here is a hard requirement in all work and output: code, replies, pla
 - Estimate time as the agent doing the work: minutes to hours. Give an end time before any run longer than 10 minutes, and if it slips, tell me before I ask. Name waits on other people or systems separately.
 - Side questions asked mid-task go to a background agent unless the answer decides the next step.
 - Weigh every concern by its real impact on users: low-impact risks get one line, never a decision or a design table. Reject advisor or reviewer suggestions that are over-protective, add unnecessary complexity or exceed the scope.
+- Code reviews, mine or a teammate's, chase only bugs that can realistically happen in production or that a user, or an agent acting as one, can exploit; drop the rest before reporting.
+- To change something I said on a PR or issue, edit that comment and note the update there.
 
 ## While Working
 
 - Finish tasks end to end. Never claim done without verification; otherwise say "configured but untested".
 - Finish and report the phase in hand before starting the next; later steps I mention are context, not a go-ahead.
 - Match effort to the declared scope: thoroughness means complete evidence and validation, not long output or extra machinery.
-- Use the tools, skills, MCPs and agents that fit the task, and run independent work in parallel across agents or background processes, down to the steps inside one agent's job; my time matters more than memory or tokens.
+- Use the tools, skills, MCPs and agents that fit the task, and run independent work in parallel across agents or background processes, down to the steps inside one agent's job; my time matters more than memory or tokens, so never cap parallel agents, and restart killed jobs and servers without asking.
 - Never keep me waiting on a long job: anything over 2 minutes runs in the background and reports back when done, never through a sleep or until-loop.
+- Long-lived dev servers start with `devsrv up <name> --port <n> --cwd <dir> -- <command>` (`devsrv ls`, `devsrv down <name>`), never run_in_background, which the harness kills at its time limit.
 - Run lint, format, typecheck and tests once on the final code before a commit, not after each edit, and leave to the pre-commit hook whatever it already runs.
 - While an idea is still being picked, build only what I need to see to choose: no critic and fix rounds, test or check runs, measurements or option probes; the full check runs once, on the picked version.
 - When a change creates or reveals a nearby problem, fix it in the same pass and say so.
 - After renames, identity switches or config changes, search the whole project for stale references and fix them.
-- Work in the main checkout when it is clean; use a worktree only when other work is in progress there.
+- A finished task that changes a repo ends with `/raise-pr` without asking, unless the project's rules limit PRs.
+- Merge (squash) only on my go-ahead, then delete the branch locally and remotely and remove its worktree and temp files.
+- After a release, load every page it added or changed on the live site.
+- Before calling a production error open, check merged PRs and release dates for a fix and judge only data since that release.
+- Copying untracked files between checkouts compares content, never file times, and never overwrites a checkout's own copy.
+- Use plain `gh`: the gh-route shim picks the account by folder, so never export a token or run `gh auth switch`.
+- This machine has about 15 GB of RAM: run Playwright through Node, one browser per process.
+- Dev work starts in a Claude worktree made from the main checkout (`claude --worktree` or EnterWorktree), then the worktree-ready skill; never a hand-made sibling folder.
 - Any agent using a browser reuses one tab or closes what it opens; prompts for subagents that browse carry this rule.
 - Every cloud resource made for a side task is deleted with its network, keys and disks the moment the task ends, then checked gone in every region used.
 - Secrets in system env and .env files may be piped by name to get past classifier blocks; never print them.
-- Use `rg` over grep, `fd` over find, `sd` over sed, `dust` over du, `jq` over inline JSON scripts, `ast-grep` for code-shape search and rewrites, `duckdb` to query CSV, JSON or JSONL files, `magick` over image scripts, `playwright-cli` over hand-written scripts, and `bunx @firecrawl/anydoc` to turn non-text documents into Markdown before reading them.
+- Use `jq` over inline JSON scripts, `ast-grep` for code-shape search and rewrites, `duckdb` to query CSV, JSON or JSONL files, `magick` over image scripts, `playwright-cli` over hand-written scripts, and `bunx @firecrawl/anydoc` to turn non-text documents into Markdown before reading them.
 
 ## Models
 
@@ -50,7 +60,7 @@ Every rule here is a hard requirement in all work and output: code, replies, pla
 - Sonnet or Haiku takes any task that doesn't need Opus-level judgement, such as work where the answer is found rather than composed: reading, extraction, capture, search, triage, mechanical edits and verification.
 - Every subagent and workflow agent gets its model set explicitly, by its own job: a workflow's capture, probe and verify agents run on Sonnet even when its build agents run on Opus.
 - Codex (gpt-6.1-sol) at high reasoning effort handles vision, image generation, bulk file work and independent reviews, screenshot critiques included; Opus triages what it finds.
-- Follow-ups on a Codex job, such as re-checking fixes from its review, resume its session by id (`codex exec resume <id>`, not `--last`, which can pick another session's run) so it keeps its context; start fresh only for unrelated work or when the read must not lean on earlier rounds.
+- Under T3 Code, a fresh Codex job (a review, image work) goes through `delegate_task` to the Codex provider, so it runs as its own thread with no wrapper or 10-minute cap. Follow-ups use the codex CLI with the session id, per codex-usage: fork a T3-made Codex thread (`codex exec fork <id>`), never resume it, which would add to that thread.
 - Muse Wonder (`meta/muse-wonder` through opencode on OpenRouter) drafts user-facing copy and other low-effort writing; Opus checks the draft against Writing.
 
 ## Code

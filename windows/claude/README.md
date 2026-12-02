@@ -20,6 +20,12 @@ My own skills (`raise-pr`, `ui-pass`, `codex-usage`) live in `~/.claude/skills`
 and are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills),
 which also has install steps for other machines and agents.
 
+## Rules and agents
+
+`rules/ui.md` and `agents/ui-review.md` are the tracked sources for the same files
+under `~/.claude/rules/` and `~/.claude/agents/`, each a symbolic link to them.
+The UI rule loads only when a session reads or edits a UI file.
+
 ## Toast notifications
 
 `notify.ps1` shows a Windows toast for the interactive CLI's main thread only:
@@ -41,3 +47,13 @@ $env:CLAUDE_CODE_ENTRYPOINT = 'cli'
 '{"hook_event_name":"Stop","cwd":"D:/Files/Dev"}' | powershell.exe -NoProfile `
     -NonInteractive -ExecutionPolicy Bypass -File D:\Files\Dev\configs\windows\claude\notify.ps1
 ```
+
+## Log pruning
+
+`prune-agent-logs.ts` runs weekly (setup in the [Windows README](../README.md#agent-log-pruning)) and deletes:
+
+- Claude subagent transcripts and tool results older than 7 days. Main session transcripts stay.
+- Codex sessions started by `codex exec` and older than 3 days, judged by the `originator` on each file's first line. Interactive, Desktop and T3 Code sessions stay.
+- Codex releases and sandbox runners older than the newest two versions. The release `current` points to always stays, and a release a running program still uses is skipped whole.
+
+It also runs `VACUUM` on `~/.codex/thread_history_1.sqlite` when at least 1% of it is free pages and no other process has it open. Apart from that VACUUM, it never touches anything changed in the last 24 hours, or `generated_images`. `--dry-run` prints the same summary without deleting.

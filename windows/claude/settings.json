@@ -2,7 +2,9 @@
   "cleanupPeriodDays": 99999,
   "env": {
     "NODE_OPTIONS": "--no-experimental-webstorage",
-    "CLAUDE_CODE_PLUGIN_DIRS": "D:/Files/Dev/configs/windows/claude/mods/agent-rows"
+    "CLAUDE_CODE_PLUGIN_DIRS": "D:/Files/Dev/configs/windows/claude/mods/agent-rows",
+    "PYTHONUTF8": "1",
+    "PYTHONIOENCODING": "utf-8"
   },
   "attribution": {
     "commit": "",
@@ -21,7 +23,7 @@
             "type": "command",
             "command": "C:/Users/Sudharsan/.bun/bin/bun.exe",
             "args": [
-              "D:/Files/Dev/configs/windows/claude/prefer-fast-tools.ts"
+              "D:/Files/Dev/configs/windows/claude/shell-guard.ts"
             ],
             "timeout": 10
           }
