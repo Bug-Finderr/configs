@@ -108,7 +108,7 @@ const NEXT_DEV = /\bnext(?:\.exe|\.cmd)?["']?\s+dev\b/i;
 const loadRegistry = (): Record<string, Server> => (existsSync(REGISTRY) ? JSON.parse(readFileSync(REGISTRY, "utf8")) : {});
 
 const servers = loadRegistry();
-let lowMemoryToastShown = false;
+let lowMemoryLogged = false;
 let queue: Promise<unknown> = Promise.resolve();
 const serial = <T>(job: () => T | Promise<T>): Promise<T> => {
   const next = queue.then(job);
@@ -213,7 +213,7 @@ function tick() {
 function checkMemory(procs: Procs) {
   const freeMb = freemem() / MB;
   if (freeMb >= LOW_FREE_MB) {
-    lowMemoryToastShown = false;
+    lowMemoryLogged = false;
     return;
   }
   const biggestNext = Object.values(servers)
@@ -227,8 +227,8 @@ function checkMemory(procs: Procs) {
     start(biggestNext.s);
     return;
   }
-  if (lowMemoryToastShown) return;
-  lowMemoryToastShown = true;
+  if (lowMemoryLogged) return;
+  lowMemoryLogged = true;
   const registered = new Set(Object.values(servers).flatMap((s) => [s.pid, ...s.tree.map((t) => t.pid)]));
   const top = [...procs.values()]
     .filter((p) => !registered.has(p.pid) && p.pid !== process.pid && p.name !== "Memory Compression")
@@ -237,22 +237,12 @@ function checkMemory(procs: Procs) {
     .map((p) => `${label(p)} ${(p.rss / 2 ** 30).toFixed(1)} GB`);
   const message = `Low memory (${Math.round(freeMb)} MB free): ${top.join(", ")}`;
   log(message);
-  toast(message);
 }
 
 // node.exe and bun.exe say little on their own; the script name (tsserver.js) says what it is.
 function label(p: Proc) {
   const script = /(?:node|bun)\.exe$/i.test(p.name) && p.cmd?.match(/([\w.-]+\.[cm]?[jt]s)\b/)?.[1];
   return script ? `${p.name} (${script})` : p.name;
-}
-
-function toast(message: string) {
-  const notify = join(import.meta.dir, "..", "claude", "notify.ps1");
-  spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", notify], {
-    input: JSON.stringify({ hook_event_name: "Notification", message, cwd: "devsrv" }),
-    env: { ...env, CLAUDE_CODE_ENTRYPOINT: "cli" },
-    windowsHide: true,
-  });
 }
 
 function up(spec: Pick<Server, "name" | "cwd" | "port" | "command" | "path">) {
