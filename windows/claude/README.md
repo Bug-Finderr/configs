@@ -16,15 +16,15 @@ which `settings.json` loads through `CLAUDE_CODE_PLUGIN_DIRS`. Run its test with
 
 ## Skills
 
-My own skills (`raise-pr`, `ui-pass`, `codex-usage`) live in `~/.claude/skills`
-and are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills),
+My own skills (`raise-pr`, `ui-pass`, `codex-usage`, `worktree-ready`) live in
+`~/.claude/skills` and are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills),
 which also has install steps for other machines and agents.
 
-## Rules and agents
+## Rules
 
-`rules/ui.md` and `agents/ui-review.md` are the tracked sources for the same files
-under `~/.claude/rules/` and `~/.claude/agents/`, each a symbolic link to them.
-The UI rule loads only when a session reads or edits a UI file.
+`rules/ui.md` is the tracked source for `~/.claude/rules/ui.md`, a symbolic link
+to it. It loads only when a session reads or edits a code or style file, and only
+points UI work at the ui-pass skill, which holds the UI taste, traps and checks.
 
 ## Toast notifications
 

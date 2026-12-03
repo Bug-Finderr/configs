@@ -106,10 +106,10 @@ enabled = true
 enabled = false
 
 [plugins."superpowers@openai-api-curated"]
-enabled = true
+enabled = false
 
 [plugins."codex-security@openai-api-curated"]
-enabled = true
+enabled = false
 
 [plugins."visualize@openai-bundled"]
 enabled = true
