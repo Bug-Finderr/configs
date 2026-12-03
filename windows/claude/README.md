@@ -3,7 +3,7 @@
 ## Settings
 
 `settings.json` is the tracked source for `~/.claude/settings.json`, which is a
-symbolic link to it. Changes through either path update the same file.
+symbolic link to it.
 
 Its `deniedMcpServers` list hides claude.ai connectors from Claude Code in every
 project, by their `claude.ai <Name>` server name. On a Team plan, connectors the
@@ -22,9 +22,10 @@ which `settings.json` loads through `CLAUDE_CODE_PLUGIN_DIRS`. Run its test with
 
 `shell-guard.ts` blocks slow or error-prone shell habits before they run and names
 the tool to use instead. Claude Code runs it from `settings.json`, Codex from
-`../codex/hooks.json` with `--powershell`, since Codex calls every shell command
-Bash. Codex skips a new or changed hook until you trust it once, in the app under
-Settings > Hooks or with `/hooks` in the CLI.
+the `[[hooks.PreToolUse]]` block in `../codex/config.toml`, with `--powershell`.
+Codex skips that block whenever it changes until it is trusted again, in the app
+under Settings > Hooks or with `/hooks` in the CLI; either writes the
+`[hooks.state]` entry below it, which the app and the CLI share.
 
 ## Skills
 
@@ -42,8 +43,7 @@ which also has install steps for other machines and agents.
 
 It exits without a toast unless `CLAUDE_CODE_ENTRYPOINT` is `cli`, which the
 interactive CLI sets for its hooks. Other hosts, such as
-T3 Code or `claude -p`, set another value and handle their own notifications. Subagent events carry
-`agent_id` and are skipped too. `PermissionRequest` and `idle_prompt` are not
+T3 Code or `claude -p`, set another value and handle their own notifications. `PermissionRequest` and `idle_prompt` are not
 hooked: each repeats a toast the two above already give.
 
 Manual test (Windows PowerShell 5.1):

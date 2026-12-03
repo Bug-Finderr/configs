@@ -31,4 +31,4 @@ Register-ScheduledTask -TaskName devsrv `
 Start-ScheduledTask devsrv
 ```
 
-`conhost.exe --headless` keeps the watchdog's console window from showing. Test runs can point a separate watchdog elsewhere with `DEVSRV_HOME`, `DEVSRV_API_PORT`, `DEVSRV_TICK_S`, `DEVSRV_IDLE_MIN`, `DEVSRV_LOW_FREE_MB` and `DEVSRV_NEXT_MAX_MB`.
+`conhost.exe --headless` keeps the watchdog's console window from showing. Test runs can point a separate watchdog elsewhere with the `DEVSRV_*` settings at the top of `devsrv.ts`.

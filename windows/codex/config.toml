@@ -61,6 +61,7 @@ status_line = ["model-with-reasoning", "current-dir", "context-remaining", "cont
 status_line_use_colors = true
 theme = "monokai-extended"
 session_picker_view = "dense"
+screen_reader_detection_done = true
 
 [tui.keymap.editor]
 delete_backward_word = ["alt-backspace", "ctrl-backspace", "ctrl-w", "ctrl-alt-h"]
@@ -203,7 +204,7 @@ BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
 BROWSER_USE_CODEX_APP_VERSION = "26.1123.101703"
 NODE_REPL_TRUSTED_SERVICES = '{"browser":"C:/Users/Sudharsan/.codex/plugins/cache/openai-bundled/browser/26.1123.101703/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_NATIVE_PIPE = "1"
-SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-97bc107c-d677-4475-85dd-a482dd61c58c'
+SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-8d49166b-67c9-4e72-862d-ff49f9765fa5'
 CODEX_CLI_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 NODE_REPL_UNTRUSTED_ENV_ALLOWLIST = "CODEX_WINDOWS_REGISTERED_CORE"
 NODE_REPL_LAZY_TRUSTED_WORKER = "0"
@@ -224,3 +225,14 @@ enabled = false
 [[skills.config]]
 path = 'C:\Users\Sudharsan\.agents\skills\dream-loop\SKILL.md'
 enabled = false
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "C:/Users/Sudharsan/.bun/bin/bun.exe D:/Files/Dev/configs/windows/claude/shell-guard.ts --powershell"
+timeout = 10
+
+[hooks.state.'C:\Users\Sudharsan\.codex\config.toml:pre_tool_use:0:0']
+trusted_hash = "sha256:4da629f14461c5fd0ff29eb7bdb511158b948e6a5a1e55b214ccb2d2e30c28c8"

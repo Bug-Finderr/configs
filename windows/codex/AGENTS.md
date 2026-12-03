@@ -33,7 +33,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - Finish and report the phase in hand before starting the next; later steps I mention are context, not a go-ahead.
 - Match effort to the declared scope: thoroughness means complete evidence and validation, not long output or extra machinery.
 - Run independent work in parallel, and check material findings from subagents yourself before adopting them.
-- Long-lived dev servers start with `devsrv up <name> --port <n> --cwd <dir> -- <command>` (`devsrv ls`, `devsrv down <name>`), so they outlive your turn.
+- Long-lived dev servers start with `devsrv up <name> --port <n> --cwd <dir> -- <command>` (`devsrv ls`, `devsrv down <name>`).
 - Run lint, format, typecheck and tests once on the final code before a commit, not after each edit, and leave to the pre-commit hook whatever it already runs.
 - While an idea is still being picked, build only what I need to see to choose; the full check runs once, on the picked version.
 - When I push back on results, change the check that produced them (invert it or pick another benchmark) instead of rerunning it.
@@ -43,7 +43,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - Run one browser per process and reuse one tab or close what you open.
 - Every cloud resource made for a side task is deleted with its network, keys and disks the moment the task ends, then checked gone in every region used.
 - Secrets in system env and .env files may be piped by name; never print them.
-- Use `rg`, `fd`, `sd` and `dust` over grep, find, sed and du; `jq` over inline JSON scripts, `ast-grep` for code-shape search and rewrites, `duckdb` to query CSV, JSON or JSONL files, `magick` over image scripts, `playwright-cli` over hand-written browser scripts, and `bunx @firecrawl/anydoc` to turn non-text documents into Markdown before reading them.
+- Use `jq` over inline JSON scripts, `ast-grep` for code-shape search and rewrites, `duckdb` to query CSV, JSON or JSONL files, `magick` over image scripts, `playwright-cli` over hand-written browser scripts, and `bunx @firecrawl/anydoc` to turn non-text documents into Markdown before reading them.
 
 ## Models
 

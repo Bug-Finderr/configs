@@ -1,4 +1,3 @@
-// Frees disk from Claude Code and Codex logs. Runs weekly; --dry-run reports the same summary without deleting.
 import { Database } from "bun:sqlite"
 import { lstat, open, readdir, realpath, rm, rmdir, stat } from "node:fs/promises"
 import { homedir } from "node:os"
@@ -166,7 +165,6 @@ async function vacuumThreadHistory(): Promise<Entry | undefined> {
   const pages = reader.query<{ page_count: number }, []>("PRAGMA page_count").get()?.page_count ?? 0
   reader.close()
   const estimate = pageSize * freePages
-  // A VACUUM rewrites the whole file, which is not worth it for a sliver of free pages.
   if (freePages < pages / 100) {
     notes.push(`Skipped VACUUM of ${path}: only ${size(estimate)} of it is free pages.`)
     return

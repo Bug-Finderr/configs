@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { freemem, uptime } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 
 type Proc = { pid: number; ppid: number; name: string; rss: number; created: number; cmd: string | null };
 type Ident = { pid: number; created: number };
@@ -107,8 +107,6 @@ const NEXT_DEV = /\bnext(?:\.exe|\.cmd)?["']?\s+dev\b/i;
 
 const loadRegistry = (): Record<string, Server> => (existsSync(REGISTRY) ? JSON.parse(readFileSync(REGISTRY, "utf8")) : {});
 
-// ---------- daemon ----------
-
 const servers = loadRegistry();
 let lowMemoryToastShown = false;
 let queue: Promise<unknown> = Promise.resolve();
@@ -132,9 +130,13 @@ function save() {
 // One argument is a ready cmd.exe line; several are escaped the way cross-spawn does, twice over
 // for .cmd/.bat shims because the shim's %* is parsed by cmd again.
 const CMD_META = /([()\][%!^"`<>&|;, *?])/g;
-function cmdLine(argv: string[]) {
+function cmdLine(argv: string[], cwd: string) {
   if (argv.length === 1) return argv[0];
-  const shim = /\.(cmd|bat)$/i.test(run("where", [argv[0]])?.split(/\r?\n/)[0]?.trim() ?? "");
+  // cmd runs the first match with a PATHEXT extension, so fnm's extensionless npx listed before npx.cmd doesn't count.
+  const exts = (env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").toLowerCase().split(";");
+  const spec = /[\\/]/.test(argv[0]) ? `${resolve(cwd, dirname(argv[0]))}:${basename(argv[0])}` : argv[0];
+  const found = run("where", [spec])?.split(/\r?\n/).find((l) => exts.includes(extname(l.trim()).toLowerCase()));
+  const shim = /\.(cmd|bat)$/i.test(found?.trim() ?? "");
   const escape = (a: string) => {
     const quoted = `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`.replace(CMD_META, "^$1");
     return shim ? quoted.replace(CMD_META, "^$1") : quoted;
@@ -299,8 +301,6 @@ function daemon() {
   loop();
 }
 
-// ---------- CLI ----------
-
 const call = (path: string, body?: object) =>
   fetch(API + path, { method: body ? "POST" : "GET", headers: { "x-devsrv": "1" }, body: body && JSON.stringify(body) });
 
@@ -375,8 +375,8 @@ else if (cmd === "down" && args[0]) {
   const split = args.indexOf("--");
   const flags = args.slice(1, split);
   const flag = (name: string) => (flags.includes(name) ? flags[flags.indexOf(name) + 1] : undefined);
-  const command = cmdLine(args.slice(split + 1));
   const cwd = resolve(flag("--cwd") ?? ".");
+  const command = cmdLine(args.slice(split + 1), cwd);
   const port = Number(flag("--port"));
   if (!port || !command || !existsSync(cwd)) {
     console.error(usage);

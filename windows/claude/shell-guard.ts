@@ -1,4 +1,3 @@
-// PreToolUse hook for Claude Code and Codex shell commands: blocks slow or error-prone shell habits and names what to use instead.
 // One Bun process instead of bash + jq + sd + rg: each spawn costs ~0.1-0.3s on Windows and this runs before every command.
 const input = JSON.parse(await Bun.stdin.text())
 const raw = String(input.tool_input?.command ?? "")
@@ -37,7 +36,7 @@ const fill = (m: string) => m[0] + "_".repeat(m.length - 2) + m[0]
 const blanked = text.replace(/'[^']*'/g, fill).replace(/"[^"]*"/g, fill)
 
 // A command word sits at the start of a line, after a separator or pipe, after $( or a backtick, or after xargs or fd -x/-X.
-// [^\S\n] keeps whitespace matches on one line, as rg did.
+// [^\S\n] keeps whitespace matches on one line.
 const commandAt = (names: string) =>
   blanked.matchAll(
     new RegExp(

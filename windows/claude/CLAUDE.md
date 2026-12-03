@@ -67,7 +67,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - Write plain checks (`x ? a : b`, `x && y`, `x ?? y`, `x?.y`) instead of `=== null`/`=== undefined`, unless 0, "" or false must be told apart.
 - React: derive state, minimise `useEffect`, and skip `useMemo`/`useCallback`; the React compiler handles them.
 - Name anything meant to last by the job it serves rather than the one task it does today; a setting is named for what it controls, not which way it is switched.
-- Docs and comments keep only durable, non-obvious knowledge, never live state.
+- Docs and comments keep only durable, non-obvious knowledge, never live state or lists that need editing whenever the set they list changes.
 - Tests stay focused on behavior likely to break; no smoke tests or tests for deleted features.
 
 ## Writing (anything a person reads)
