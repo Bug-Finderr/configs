@@ -40,7 +40,7 @@ mkdirSync(join(HOME, "logs"), { recursive: true });
 const SCAN = `Get-CimInstance Win32_Process | ForEach-Object { @{ pid = $_.ProcessId; ppid = $_.ParentProcessId; name = $_.Name; rss = $_.WorkingSetSize; created = $(if ($_.CreationDate) { ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() } else { 0 }); cmd = $_.CommandLine } } | ConvertTo-Json -Compress`;
 
 function run(cmd: string, args: string[]) {
-  return spawnSync(cmd, args, { encoding: "utf8", windowsHide: true, maxBuffer: 64 * MB }).stdout;
+  return spawnSync(cmd, args, { encoding: "utf8", windowsHide: true, maxBuffer: 64 * MB, timeout: 60_000 }).stdout;
 }
 
 function scan() {
@@ -141,7 +141,7 @@ function cmdLine(argv: string[], cwd: string) {
     const quoted = `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`.replace(CMD_META, "^$1");
     return shim ? quoted.replace(CMD_META, "^$1") : quoted;
   };
-  return [argv[0].replace(CMD_META, "^$1"), ...argv.slice(1).map(escape)].join(" ");
+  return [`"${argv[0]}"`.replace(CMD_META, "^$1"), ...argv.slice(1).map(escape)].join(" ");
 }
 
 function start(s: Server) {
@@ -297,7 +297,7 @@ function daemon() {
     },
   });
   log(`daemon ${process.pid} watching ${Object.keys(servers).length} servers, state in ${HOME}`);
-  const loop = () => serial(tick).finally(() => setTimeout(loop, TICK_MS));
+  const loop = () => serial(tick).catch(() => {}).finally(() => setTimeout(loop, TICK_MS));
   loop();
 }
 
