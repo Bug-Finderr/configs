@@ -11,7 +11,7 @@
 
 ## devsrv
 
-Keeps local dev servers running outside any agent session: a watchdog started at logon restarts servers that crash, restarts the biggest Next dev server when memory runs low and stops servers idle for 2 hours. Commands, watchdog rules and setup are in [`devsrv/README.md`](./devsrv/README.md).
+Keeps local dev servers running outside any agent session, with a watchdog that restarts crashed servers and frees memory. Commands, watchdog rules and setup are in [`devsrv/README.md`](./devsrv/README.md).
 
 ## YASB
 

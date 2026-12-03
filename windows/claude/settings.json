@@ -127,5 +127,13 @@
   "fileCheckpointingEnabled": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Grasp"
+    },
+    {
+      "serverName": "claude.ai Asana"
+    }
+  ]
 }

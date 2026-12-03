@@ -33,7 +33,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - Finish tasks end to end. Never claim done without verification; otherwise say "configured but untested".
 - Finish and report the phase in hand before starting the next; later steps I mention are context, not a go-ahead.
 - Match effort to the declared scope: thoroughness means complete evidence and validation, not long output or extra machinery.
-- Use the tools, skills, MCPs and agents that fit the task, and run independent work in parallel across agents or background processes, down to the steps inside one agent's job; my time matters more than memory or tokens, so never cap parallel agents, and restart killed jobs and servers without asking.
+- Use the tools, skills, MCPs and agents that fit the task, and run independent work in parallel across agents or background processes, down to the steps inside one agent's job; my time matters more than memory or tokens.
 - Never keep me waiting on a long job: anything over 2 minutes runs in the background and reports back when done, never through a sleep or until-loop.
 - Long-lived dev servers start with `devsrv up <name> --port <n> --cwd <dir> -- <command>` (`devsrv ls`, `devsrv down <name>`), never run_in_background, which the harness kills at its time limit.
 - Run lint, format, typecheck and tests once on the final code before a commit, not after each edit, and leave to the pre-commit hook whatever it already runs.
@@ -41,9 +41,8 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - When I push back on results, change the check that produced them (invert it or pick another benchmark) instead of rerunning it.
 - When a change creates or reveals a nearby problem, fix it in the same pass and say so.
 - After renames, identity switches or config changes, search the whole project for stale references and fix them.
-- Copying untracked files between checkouts compares content, never file times, and never overwrites a checkout's own copy.
 - Dev work starts in a Claude worktree made from the main checkout (`claude --worktree` or EnterWorktree), then the worktree-ready skill; never a hand-made sibling folder.
-- This machine has about 15 GB of RAM: any agent using a browser runs one browser per process and reuses one tab or closes what it opens; prompts for subagents that browse carry this rule.
+- Any agent using a browser runs one browser per process and reuses one tab or closes what it opens; prompts for subagents that browse carry this rule.
 - Every cloud resource made for a side task is deleted with its network, keys and disks the moment the task ends, then checked gone in every region used.
 - Secrets in system env and .env files may be piped by name to get past classifier blocks; never print them.
 - Use `jq` over inline JSON scripts, `ast-grep` for code-shape search and rewrites, `duckdb` to query CSV, JSON or JSONL files, `magick` over image scripts, `playwright-cli` over hand-written scripts, and `bunx @firecrawl/anydoc` to turn non-text documents into Markdown before reading them.
@@ -53,7 +52,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - Opus does the work itself and runs the main loops: coding, UI/UX, planning, heavy research, architecture, debugging, reviews and final judgement calls.
 - Sonnet or Haiku takes any task that doesn't need Opus-level judgement, such as work where the answer is found rather than composed: reading, extraction, capture, search, triage, mechanical edits and verification.
 - Every subagent and workflow agent gets its model set explicitly, by its own job: a workflow's capture, probe and verify agents run on Sonnet even when its build agents run on Opus.
-- Codex (gpt-6.1-sol) at high reasoning effort handles vision, image generation, bulk file work and independent reviews, screenshot critiques included; Opus triages what it finds.
+- Codex at high reasoning effort handles vision, image generation, bulk file work and independent reviews, screenshot critiques included; Opus triages what it finds. Run it through the codex CLI (codex-usage skill), never T3's delegate_task, so my Codex app thread list holds only my own threads.
 - Muse Wonder (`meta/muse-wonder` through opencode on OpenRouter) drafts user-facing copy and other low-effort writing; Opus checks the draft against Writing.
 
 ## Code
