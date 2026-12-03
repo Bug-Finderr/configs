@@ -38,6 +38,7 @@ which also has install steps for other machines and agents.
 `notify.ps1` shows a Windows toast for the interactive CLI's main thread only:
 
 - `Stop`: the turn finished.
+- `StopFailure`: the turn died on an API error, such as a rate limit.
 - `Notification` with `permission_prompt`: a permission prompt has waited a few
   seconds unanswered.
 

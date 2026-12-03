@@ -47,6 +47,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 - Every cloud resource made for a side task is deleted with its network, keys and disks the moment the task ends, then checked gone in every region used.
 - Secrets in system env and .env files may be piped by name to get past classifier blocks; never print them.
 - Use `jq` over inline JSON scripts, `ast-grep` for code-shape search and rewrites, `duckdb` to query CSV, JSON or JSONL files, `magick` over image scripts, `playwright-cli` over hand-written scripts, and `bunx @firecrawl/anydoc` to turn non-text documents into Markdown before reading them.
+- The Bash tool halves double backslashes: put a jq program or regex that needs them in a file, or run it in PowerShell.
 
 ## Models
 
