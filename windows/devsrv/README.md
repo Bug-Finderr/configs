@@ -11,7 +11,7 @@ devsrv down web
 Every 30 seconds the watchdog:
 
 - restarts a server that died, waiting longer after each quick crash, and gives up after 5 crashes within a minute of starting (`ls` says so);
-- restarts the biggest `next dev` server over 2.5 GB when free memory drops under 1.5 GB, and otherwise shows one toast naming the 3 biggest processes it does not own, which it leaves alone;
+- restarts the biggest `next dev` server over 2.5 GB when free memory drops under 1.5 GB, and otherwise logs once per low spell the 3 biggest processes it does not own, which it leaves alone;
 - stops a server whose port has had no connection for 2 hours (`devsrv up` brings it back);
 - kills processes a server left behind when its parent died, by process id.
 
