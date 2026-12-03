@@ -6,6 +6,7 @@ Every rule here is a hard requirement in all work and output, commit messages an
 
 - Rules for one project go in its AGENTS.md, rules for every project here; facts to look up go in a git-excluded notes file the rules point to.
 - Instruction files and skills get one fact per bullet, no templates, and new rules folded into existing sections; examples only where they define the rule.
+- Say what to do in as few words as it takes: no explaining what a capable agent already knows, and no guards against mistakes nobody has made.
 - Write rules only for what is likely to recur, never for a one-off I undid or turned down.
 
 ## Before You Act

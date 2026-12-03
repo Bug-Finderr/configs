@@ -18,17 +18,19 @@ Subagent rows come from the `mods/agent-rows` mod,
 which `settings.json` loads through `CLAUDE_CODE_PLUGIN_DIRS`. Run its test with
 `claude plugin test mods/agent-rows`.
 
+## Shell guard
+
+`shell-guard.ts` blocks slow or error-prone shell habits before they run and names
+the tool to use instead. Claude Code runs it from `settings.json`, Codex from
+`../codex/hooks.json` with `--powershell`, since Codex calls every shell command
+Bash. Codex skips a new or changed hook until you trust it once, in the app under
+Settings > Hooks or with `/hooks` in the CLI.
+
 ## Skills
 
 My own skills live in
 `~/.claude/skills` and are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills),
 which also has install steps for other machines and agents.
-
-## Rules
-
-`rules/ui.md` is the tracked source for `~/.claude/rules/ui.md`, a symbolic link
-to it. It loads only when a session reads or edits a code or style file, and only
-points UI work at the ui-pass skill, which holds the UI taste, traps and checks.
 
 ## Toast notifications
 
