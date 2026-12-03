@@ -3,6 +3,7 @@
 - [`catfetch/`](./catfetch/) - cat image and system details for Windows Terminal.
 - [`claude/`](./claude/) - Claude Code settings, status line, and toast notifications.
 - [`codex/`](./codex/) - Codex settings, global `AGENTS.md`, browser settings, and saved command approvals; the same files in `~/.codex` are symbolic links to these.
+- [`devsrv/`](./devsrv/) - keeps local dev servers alive and the machine out of memory trouble.
 - [`gh-route/`](./gh-route/) - `gh.exe` shim that picks the GitHub account by folder.
 - [`powershell/`](./powershell/) - shared profile and scheduled maintenance.
 - [`windhawk/`](./windhawk/) - exports for the taskbar, Start menu, notification center, and window corners.
@@ -21,3 +22,15 @@ Point YASB at the tracked directory:
 ```
 
 ![Current YASB bar](./yasb/preview.png)
+
+## Agent log pruning
+
+[`claude/prune-agent-logs.ts`](./claude/prune-agent-logs.ts) frees disk from Claude Code and Codex logs once a week. Register the task from PowerShell:
+
+```powershell
+Register-ScheduledTask -TaskName 'Prune agent logs' `
+    -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 3am) `
+    -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable) `
+    -Action (New-ScheduledTaskAction -Execute 'conhost.exe' `
+        -Argument '--headless cmd /c %USERPROFILE%\.bun\bin\bun.exe D:\Files\Dev\configs\windows\claude\prune-agent-logs.ts >> %USERPROFILE%\.claude\prune-agent-logs.log 2>&1')
+```

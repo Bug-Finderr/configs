@@ -4,7 +4,7 @@ if ($env:CLAUDE_CODE_ENTRYPOINT -ne 'cli') { exit }
 
 $evt = (New-Object System.IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd() | ConvertFrom-Json
 if ($evt.agent_id) { exit }
-$message = if ($evt.hook_event_name -eq 'Stop') { 'Done' } else { $evt.message }
+$message = if ($evt.hook_event_name -eq 'Stop') { 'Done' } elseif ($evt.hook_event_name -eq 'StopFailure') { "Failed: $($evt.last_assistant_message)" } else { $evt.message }
 
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] > $null
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null

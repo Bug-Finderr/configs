@@ -236,5 +236,8 @@
 	"git.replaceTagsWhenPull": true,
 	"git.openRepositoryInParentFolders": "always",
 	"githubPullRequests.showCreatePullRequestCancelConfirmation": false,
-	"claudeCode.preferredLocation": "panel"
+	"claudeCode.preferredLocation": "panel",
+	"[typescript]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	}
 }

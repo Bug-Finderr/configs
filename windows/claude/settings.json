@@ -2,7 +2,10 @@
   "cleanupPeriodDays": 99999,
   "env": {
     "NODE_OPTIONS": "--no-experimental-webstorage",
-    "CLAUDE_CODE_PLUGIN_DIRS": "D:/Files/Dev/configs/windows/claude/mods/agent-rows"
+    "CLAUDE_CODE_PLUGIN_DIRS": "D:/Files/Dev/configs/windows/claude/mods/agent-rows",
+    "PYTHONUTF8": "1",
+    "PYTHONIOENCODING": "utf-8",
+    "BASH_MAX_TIMEOUT_MS": "120000"
   },
   "attribution": {
     "commit": "",
@@ -12,6 +15,83 @@
     "defaultMode": "auto"
   },
   "model": "opus",
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai AiStudio GTM Signal"
+    },
+    {
+      "serverName": "claude.ai Asana"
+    },
+    {
+      "serverName": "claude.ai Ashby"
+    },
+    {
+      "serverName": "claude.ai Atlassian"
+    },
+    {
+      "serverName": "claude.ai Box"
+    },
+    {
+      "serverName": "claude.ai Canva"
+    },
+    {
+      "serverName": "claude.ai Clay"
+    },
+    {
+      "serverName": "claude.ai Excalidraw"
+    },
+    {
+      "serverName": "claude.ai Figma"
+    },
+    {
+      "serverName": "claude.ai Fly.io"
+    },
+    {
+      "serverName": "claude.ai Google Slides"
+    },
+    {
+      "serverName": "claude.ai Granola"
+    },
+    {
+      "serverName": "claude.ai Grasp"
+    },
+    {
+      "serverName": "claude.ai HubSpot"
+    },
+    {
+      "serverName": "claude.ai Intercom"
+    },
+    {
+      "serverName": "claude.ai Linear"
+    },
+    {
+      "serverName": "claude.ai Microsoft 365"
+    },
+    {
+      "serverName": "claude.ai monday.com"
+    },
+    {
+      "serverName": "claude.ai Notion"
+    },
+    {
+      "serverName": "claude.ai Razorpay"
+    },
+    {
+      "serverName": "claude.ai Signal MCP"
+    },
+    {
+      "serverName": "claude.ai Treg"
+    },
+    {
+      "serverName": "claude.ai Vanta"
+    },
+    {
+      "serverName": "claude.ai Vercel"
+    },
+    {
+      "serverName": "claude.ai ZoomInfo"
+    }
+  ],
   "hooks": {
     "PreToolUse": [
       {
@@ -21,7 +101,7 @@
             "type": "command",
             "command": "C:/Users/Sudharsan/.bun/bin/bun.exe",
             "args": [
-              "D:/Files/Dev/configs/windows/claude/prefer-fast-tools.ts"
+              "D:/Files/Dev/configs/windows/claude/shell-guard.ts"
             ],
             "timeout": 10
           }
@@ -68,6 +148,26 @@
           }
         ]
       }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-NonInteractive",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "D:/Files/Dev/configs/windows/claude/notify.ps1"
+            ],
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
     ]
   },
   "worktree": {
@@ -82,9 +182,17 @@
     "superpowers@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "cc-plugin-you-should-know@builtin": true,
-    "context7@anthropic-plugin-directory": true
+    "context7@anthropic-plugin-directory": true,
+    "modern-web-guidance@googlechrome": true
   },
-  "extraKnownMarketplaces": {},
+  "extraKnownMarketplaces": {
+    "googlechrome": {
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance"
+      }
+    }
+  },
   "feedbackDrafts": "off",
   "effortLevel": "high",
   "modelSettings": {
