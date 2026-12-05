@@ -18,7 +18,7 @@ Put this launcher in both profile files:
 - `~/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1`
 
 ```powershell
-$ConfigProfile = 'D:\Files\Dev\configs\windows\powershell\Microsoft.PowerShell_profile.ps1'
+$ConfigProfile = 'C:\Dev\configs\windows\powershell\Microsoft.PowerShell_profile.ps1'
 
 if (Test-Path -LiteralPath $ConfigProfile) {
     . $ConfigProfile

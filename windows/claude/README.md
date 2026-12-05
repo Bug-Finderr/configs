@@ -2,8 +2,8 @@
 
 ## Settings
 
-`settings.json` is the tracked source for `~/.claude/settings.json`, which is a
-symbolic link to it.
+`settings.json` and `keybindings.json` are the tracked sources for the same
+files in `~/.claude`, which are symbolic links to them.
 
 Its `deniedMcpServers` list hides claude.ai connectors from Claude Code in every
 project, by their `claude.ai <Name>` server name. On a Team plan, connectors the
@@ -52,7 +52,7 @@ Manual test (Windows PowerShell 5.1):
 ```powershell
 $env:CLAUDE_CODE_ENTRYPOINT = 'cli'
 '{"hook_event_name":"Stop","cwd":"D:/Files/Dev"}' | powershell.exe -NoProfile `
-    -NonInteractive -ExecutionPolicy Bypass -File D:\Files\Dev\configs\windows\claude\notify.ps1
+    -NonInteractive -ExecutionPolicy Bypass -File C:\Dev\configs\windows\claude\notify.ps1
 ```
 
 ## Log pruning

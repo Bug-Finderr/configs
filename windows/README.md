@@ -1,5 +1,7 @@
 # Windows Configs
 
+Clone this repo to `C:\Dev\configs`, or put a junction there pointing at the clone, because `claude/settings.json` uses that path on every machine.
+
 - [`catfetch/`](./catfetch/) - cat image and system details for Windows Terminal.
 - [`claude/`](./claude/) - Claude Code settings, status line, and toast notifications.
 - [`codex/`](./codex/) - Codex settings, global `AGENTS.md`, browser settings, and saved command approvals; the same files in `~/.codex` are symbolic links to these.
@@ -32,5 +34,5 @@ Register-ScheduledTask -TaskName 'Prune agent logs' `
     -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 3am) `
     -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable) `
     -Action (New-ScheduledTaskAction -Execute 'conhost.exe' `
-        -Argument '--headless cmd /c %USERPROFILE%\.bun\bin\bun.exe D:\Files\Dev\configs\windows\claude\prune-agent-logs.ts >> %USERPROFILE%\.claude\prune-agent-logs.log 2>&1')
+        -Argument '--headless cmd /c %USERPROFILE%\.bun\bin\bun.exe C:\Dev\configs\windows\claude\prune-agent-logs.ts >> %USERPROFILE%\.claude\prune-agent-logs.log 2>&1')
 ```

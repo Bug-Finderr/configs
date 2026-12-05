@@ -2,7 +2,7 @@
   "cleanupPeriodDays": 99999,
   "env": {
     "NODE_OPTIONS": "--no-experimental-webstorage",
-    "CLAUDE_CODE_PLUGIN_DIRS": "D:/Files/Dev/configs/windows/claude/mods/agent-rows",
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:/Dev/configs/windows/claude/mods/agent-rows",
     "PYTHONUTF8": "1",
     "PYTHONIOENCODING": "utf-8",
     "BASH_MAX_TIMEOUT_MS": "120000"
@@ -99,9 +99,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Users/Sudharsan/.bun/bin/bun.exe",
+            "command": "bun",
             "args": [
-              "D:/Files/Dev/configs/windows/claude/shell-guard.ts"
+              "C:/Dev/configs/windows/claude/shell-guard.ts"
             ],
             "timeout": 10
           }
@@ -121,7 +121,7 @@
               "-ExecutionPolicy",
               "Bypass",
               "-File",
-              "D:/Files/Dev/configs/windows/claude/notify.ps1"
+              "C:/Dev/configs/windows/claude/notify.ps1"
             ],
             "timeout": 10,
             "async": true
@@ -141,7 +141,7 @@
               "-ExecutionPolicy",
               "Bypass",
               "-File",
-              "D:/Files/Dev/configs/windows/claude/notify.ps1"
+              "C:/Dev/configs/windows/claude/notify.ps1"
             ],
             "timeout": 10,
             "async": true
@@ -161,7 +161,7 @@
               "-ExecutionPolicy",
               "Bypass",
               "-File",
-              "D:/Files/Dev/configs/windows/claude/notify.ps1"
+              "C:/Dev/configs/windows/claude/notify.ps1"
             ],
             "timeout": 10,
             "async": true
@@ -175,7 +175,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File D:/Files/Dev/configs/windows/claude/statusline.ps1",
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File C:/Dev/configs/windows/claude/statusline.ps1",
     "padding": 0
   },
   "enabledPlugins": {

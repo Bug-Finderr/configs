@@ -22,9 +22,9 @@ State and logs live in `%LOCALAPPDATA%\devsrv`. Restarting the watchdog restarts
 Install the command and start the watchdog at logon:
 
 ```powershell
-Set-Location D:\Files\Dev\configs\windows\devsrv; bun link
+Set-Location C:\Dev\configs\windows\devsrv; bun link
 Register-ScheduledTask -TaskName devsrv `
-    -Action (New-ScheduledTaskAction -Execute conhost.exe -Argument "--headless `"$env:USERPROFILE\.bun\bin\bun.exe`" D:\Files\Dev\configs\windows\devsrv\devsrv.ts daemon") `
+    -Action (New-ScheduledTaskAction -Execute conhost.exe -Argument "--headless `"$env:USERPROFILE\.bun\bin\bun.exe`" C:\Dev\configs\windows\devsrv\devsrv.ts daemon") `
     -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) `
     -Principal (New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive) `
     -Settings (New-ScheduledTaskSettingsSet -Hidden -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries)
