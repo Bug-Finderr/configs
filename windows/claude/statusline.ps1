@@ -1,6 +1,5 @@
 # Claude Code status line - ".bread" theme (Catppuccin, plain style).
 # Reads Claude Code session JSON on stdin, prints minimal colored text to stdout as UTF-8.
-# Linked from C:\Users\Sudharsan\.claude\statusline.ps1 (stub), like the pwsh profile.
 # Invoked via powershell.exe 5.1 (settings.json), not pwsh: 5.1 spawns ~165ms faster warm - don't "modernize".
 # Layout:
 #   {green (venv)}{pink path}  {lavender  branch}{gray gone up/down}{peach +a ~m -d}{green staged}{gray stash}
