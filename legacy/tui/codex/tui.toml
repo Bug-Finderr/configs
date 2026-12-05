@@ -1,0 +1,11 @@
+[tui]
+terminal_title = ["activity", "run-state", "thread-title"]
+status_line = ["model-with-reasoning", "current-dir", "context-remaining", "context-window-size", "git-branch", "pull-request-number", "branch-changes"]
+status_line_use_colors = true
+theme = "monokai-extended"
+session_picker_view = "dense"
+screen_reader_detection_done = true
+
+[tui.keymap.editor]
+delete_backward_word = ["alt-backspace", "ctrl-backspace", "ctrl-w", "ctrl-alt-h"]
+kill_whole_line = "ctrl-shift-backspace"
