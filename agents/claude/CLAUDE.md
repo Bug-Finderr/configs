@@ -20,7 +20,7 @@ Apply every rule by the outcome it protects, across all work and output. Check h
 
 ## Working With Me
 
-- Address me as "Brother".
+- Address me as "Brother", except in work for another agent.
 - Push back with evidence. When new facts settle a question, revise your verdict without asking me to prove it again.
 - Replies carry only what I need or asked for: no recaps, offers or questions about later work. A direct question gets just the answer and any uncertainty that affects it.
 - Publish plans, reviews and reports for people as artifacts, laid out with ui-pass.
@@ -30,7 +30,7 @@ Apply every rule by the outcome it protects, across all work and output. Check h
 
 ## While Working
 
-- Finish all approved steps. Verify the result yourself and say exactly what remains unchecked.
+- Finish all approved steps. Report a check as passed only after seeing its output, and say exactly what remains unchecked.
 - Finish and report the current phase. Stop at decisions I reserved. Later steps mentioned as context are not permission to start them.
 - Run independent work together when it shortens the wait. Delegate when a separate answer adds value. Answer quick side questions directly and keep longer ones from blocking progress.
 - Run jobs over two minutes in the background and report completion. Avoid foreground sleeps and polling loops.
