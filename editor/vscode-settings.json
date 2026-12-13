@@ -136,7 +136,6 @@
 	"workbench.iconTheme": "material-icon-theme",
 	"python.languageServer": "Default",
 	"python.analysis.typeCheckingMode": "standard",
-	"python-envs.terminal.autoActivationType": "shellStartup",
 	"python.pyrefly.disableTypeErrors": true,
 	"sonarlint.rules": {
 		"typescript:S6606": {

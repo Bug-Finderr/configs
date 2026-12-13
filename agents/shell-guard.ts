@@ -87,7 +87,7 @@ if (banned.length) {
     return m.groups?.name === "sed" && flag === "-n" && /^(\d+|\$)(,(\d+|\$))?p$/.test(script ?? "")
   }
   if (banned.every(printsLines))
-    block("sed -n only prints lines: use the Read tool with offset and limit (head or tail for piped output).")
+    block("sed -n only prints lines: use your file-reading tool, or head and tail (Get-Content with Select-Object in PowerShell).")
   block(
     "use fd instead of find, rg instead of grep, sd instead of sed, dust instead of du. Rewrite the command with those tools.",
   )
