@@ -39,7 +39,7 @@ const { layers } = await request<{ layers: Layer[] }>("config/read", { includeLa
 const groups = layers.find((layer) => layer.name.type === "user")?.config.hooks?.PreToolUse ?? []
 const before = JSON.stringify(groups)
 // Trust keys hold each hook's array position, so replace the guard in place or append it; reordering untrusts other hooks.
-const isGuard = (hook: Handler) => hook.command?.includes("shell-guard.ts")
+const isGuard = (hook: Handler) => /[\\/]shell-guard\.ts\b/.test(hook.command ?? "")
 const group = groups.find((g) => g.hooks.some(isGuard))
 if (group) group.hooks = group.hooks.map((hook) => (isGuard(hook) ? handler : hook))
 else groups.push({ matcher: "^Bash$", hooks: [handler] })
