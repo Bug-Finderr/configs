@@ -11,6 +11,7 @@ Link these files from the clone, as symbolic links (Windows needs Developer Mode
 | `~/.claude/CLAUDE.md` | `claude/CLAUDE.md` |
 | `~/.claude/settings.json` | `claude/settings.json` |
 | `~/.claude/shell-guard.ts` | `shell-guard.ts` |
+| `~/.claude/warn-once.ts` | `warn-once.ts` |
 | `~/.codex/AGENTS.md` | `codex/AGENTS.md` |
 | `~/.codex/rules/default.rules` | `codex/rules/default.rules` |
 | `~/.codex/browser/config.toml` | `codex/browser/config.toml` |
@@ -36,7 +37,7 @@ goals = true
 `shell-guard.ts` blocks slow or error-prone shell habits before they run and names the tool to use instead.
 
 - Claude Code runs it from `settings.json` through `~/.claude/shell-guard.ts`. Claude runs that hook in Git Bash on Windows and in the normal shell elsewhere, and both fill in `$HOME`.
-- Codex runs hooks without the user's environment, so its hook needs full paths. `codex/setup-hooks.ts` writes it into `~/.codex/config.toml` with this machine's paths, then trusts it. Codex skips a hook whose command changed until it is trusted again, so rerun the script after moving the clone or bun.
+- Codex runs hooks without the user's environment, so its hook needs full paths. `codex/setup-hooks.ts` writes it into `~/.codex/config.toml` with this machine's paths, then trusts it, leaving other hooks and their trust alone. It saves `hooks.PreToolUse` as one inline array, so add other hooks inside that array. Codex skips a hook whose command changed until it is trusted again, so rerun the script after moving the clone or bun.
 
 ## Claude settings
 

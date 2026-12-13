@@ -102,6 +102,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "^mcp__(windows-mcp__|claude_ai_Gmail__)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$HOME/.claude/warn-once.ts\"",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },
@@ -113,7 +123,8 @@
     "security-guidance@claude-plugins-official": true,
     "cc-plugin-you-should-know@builtin": true,
     "context7@anthropic-plugin-directory": true,
-    "modern-web-guidance@googlechrome": true
+    "modern-web-guidance@googlechrome": true,
+    "cc-plugin-promos@builtin": false
   },
   "extraKnownMarketplaces": {
     "googlechrome": {
@@ -128,7 +139,7 @@
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high",
-      "autoCompactWindow": 800000
+      "autoCompactWindow": "auto"
     }
   },
   "ultracode": true,
@@ -150,5 +161,6 @@
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "autoCompactEnabled": true,
-  "switchModelsOnFlag": true
+  "switchModelsOnFlag": true,
+  "theme": "dark"
 }
