@@ -6,13 +6,19 @@ AdGuard DNS blocks ads and trackers for the whole machine, and Cloudflare WARP g
 
 [`apply-adguard-dns.ps1`](./apply-adguard-dns.ps1) puts AdGuard's ads-and-trackers servers, with DNS over HTTPS, on every network adapter. Setting DNS once is not enough: Windows brings back each Wi-Fi network's own DNS when you join it, and Tailscale, WSL and WARP add adapters that Windows may ask first.
 
-From an admin PowerShell, register the 'AdGuard DNS' task, which runs the script as SYSTEM at boot, at logon, on every network change and every 5 minutes:
+Don't install it on a PC whose VPN supplies its own DNS, such as a corporate VPN: the task overwrites that DNS and internal names stop resolving. Tailscale is fine, since it resolves its names through its own rules.
+
+From an admin PowerShell, register the 'AdGuard DNS' task, which runs the script as SYSTEM at boot, at logon, when a network connects or changes state, and every 5 minutes:
 
 ```powershell
 C:\Dev\configs\windows\network\install-adguard-dns.ps1
 ```
 
-Run it again after editing the script, since the task runs a copy in `C:\ProgramData\AdGuardDns`. The task logs each adapter it had to fix, with the DNS that adapter had, to `C:\ProgramData\AdGuardDns\apply.log`. To remove it, delete the task and that folder.
+Run it again after editing the script, since the task runs a copy in `C:\Program Files\AdGuardDns`, where only admins can write. The task logs each adapter it had to fix, with the DNS that adapter had, to `apply.log` in that folder. To remove it, delete the task and that folder, then put every adapter back on automatic DNS from an admin PowerShell:
+
+```powershell
+Get-NetAdapter | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ResetServerAddresses }
+```
 
 ## Cloudflare WARP
 
