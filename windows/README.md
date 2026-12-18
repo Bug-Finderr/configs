@@ -5,6 +5,7 @@ Claude Code, Codex and T3 Code settings are in [`../agents`](../agents/). Comman
 - [`catfetch/`](./catfetch/) - cat image and system details for Windows Terminal.
 - [`devsrv/`](./devsrv/) - keeps local dev servers alive and the machine out of memory trouble.
 - [`gh-route/`](./gh-route/) - `gh.exe` shim that picks the GitHub account by folder.
+- [`network/`](./network/) - AdGuard DNS on every adapter, and WARP for Wi-Fi that blocks sites.
 - [`powershell/`](./powershell/) - shared profile and scheduled maintenance.
 - [`windhawk/`](./windhawk/) - exports for the taskbar, Start menu, notification center, and window corners.
 - [`yasb/`](./yasb/) - YASB bar, styles, theme helpers, and audio controls.
