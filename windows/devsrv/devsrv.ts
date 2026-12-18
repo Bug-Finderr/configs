@@ -349,7 +349,7 @@ async function ls() {
 }
 
 const usage = `usage:
-  devsrv up <name> --port <n> [--cwd <dir>] -- <command...>
+  devsrv up <name> --port <n> [--cwd <dir>, default: current folder] -- <command...>
   devsrv down <name>
   devsrv ls
   devsrv daemon`;
@@ -376,6 +376,6 @@ else if (cmd === "down" && args[0]) {
   const { pid, already } = await post<{ pid: number; already: boolean }>("/up", { name: args[0], cwd, port, command, path: env.PATH ?? "" });
   console.log(`${args[0]} ${already ? "already running" : "started"}: pid ${pid}, port ${port}, log ${logFile(args[0])}`);
 } else {
-  console.error(usage);
+  console.error(cmd === "up" && args[0] ? `devsrv up: put a separate -- before the command\n${usage}` : usage);
   process.exit(1);
 }
