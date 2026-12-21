@@ -13,6 +13,12 @@ if ($canUsePrediction -and $psReadLineOptions.ContainsKey('PredictionSource')) {
 if ($canUsePrediction -and $psReadLineOptions.ContainsKey('PredictionViewStyle')) { Set-PSReadLineOption -PredictionViewStyle ListView }
 
 Set-PSReadLineOption -HistoryNoDuplicates:$True
+# Short commands stay in this session's history but never reach the history file.
+Set-PSReadLineOption -AddToHistoryHandler {
+    param($line)
+    if ($line.Trim().Length -lt 5) { [Microsoft.PowerShell.AddToHistoryOption]::MemoryOnly }
+    else { [Microsoft.PowerShell.PSConsoleReadLine]::GetDefaultAddToHistoryOption($line) }
+}
 Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
 
 # Aliases
