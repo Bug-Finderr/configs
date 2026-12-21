@@ -57,7 +57,7 @@ Each adds tools to every session, so add one for the job and remove it after.
 Claude drives the desktop through Codex's Computer Use, registered as a user MCP server named `codex-cua`. It stays out of T3 Code's shared MCP list so Codex doesn't load it twice, and it reads the Codex desktop app's current path on each start, so app updates carry over:
 
 ```powershell
-'{"type":"stdio","command":"pwsh.exe","args":["-NoLogo","-NoProfile","-NonInteractive","-Command","$ErrorActionPreference=''Stop''; $m=(codex mcp get cua_repl --json | ConvertFrom-Json -AsHashtable).transport; foreach($item in $m.env.GetEnumerator()){[Environment]::SetEnvironmentVariable($item.Key,$item.Value)}; & $m.command $m.args; exit $LASTEXITCODE"]}' | claude mcp add-json -s user codex-cua -
+claude mcp add-json -s user codex-cua '{"type":"stdio","command":"pwsh.exe","args":["-NoLogo","-NoProfile","-NonInteractive","-Command","$ErrorActionPreference=''Stop''; $m=(codex mcp get cua_repl --json | ConvertFrom-Json -AsHashtable).transport; foreach($item in $m.env.GetEnumerator()){[Environment]::SetEnvironmentVariable($item.Key,$item.Value)}; & $m.command $m.args; exit $LASTEXITCODE"]}'
 ```
 
 - The `Elicitation` hook accepts only its "Allow Codex to use <app>?" prompt, so desktop work needs no approval cards. Sign-ins and forms still ask.
