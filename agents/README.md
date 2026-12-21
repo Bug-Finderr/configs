@@ -45,6 +45,13 @@ goals = true
 
 My own skills are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills), which has install steps for other machines and agents.
 
+## MCP servers to add when needed
+
+Each adds tools to every session, so add one for the job and remove it after.
+
+- [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp), pointed at an Android phone over adb: test a site in the phone's real Chrome.
+- [google_workspace_mcp](https://github.com/taylorwilsdon/google_workspace_mcp): edit Google Docs, Sheets and Drive as you, when a claude.ai Google connector refuses a change.
+
 ## Log pruning
 
 `prune-agent-logs.ts` runs weekly (the Windows task is in the [Windows README](../windows/README.md#agent-log-pruning)) and deletes:
