@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const input = await Bun.stdin.json();
-const flag = (name: string) => join(tmpdir(), `claude-cua-${name}-${input.session_id}`);
+// Subagents share the session id, so each agent gets its own flag.
+const flag = (name: string) => join(tmpdir(), `claude-cua-${name}-${input.session_id}-${input.agent_id ?? "main"}`);
 const open = flag("open");
 
 if (input.hook_event_name === "Stop" || input.hook_event_name === "SubagentStop") {
@@ -13,24 +14,20 @@ if (input.hook_event_name === "Stop" || input.hook_event_name === "SubagentStop"
   process.exit(0);
 }
 
+const failed = input.hook_event_name === "PostToolUseFailure";
 if (input.tool_name.endsWith("__js_reset")) {
-  rmSync(open, { force: true });
+  if (!failed) rmSync(open, { force: true });
   process.exit(0);
 }
 writeFileSync(open, "");
 
-const text = (v: unknown): string =>
-  typeof v === "string" ? v
-  : Array.isArray(v) ? v.map(text).join("\n")
-  : v && typeof v === "object" ? text("text" in v ? v.text : "content" in v ? v.content : "")
-  : "";
-const output = text(input.tool_response ?? input.error);
-
-const hints = [
+const output: string = failed ? input.error : input.tool_response.map((block: { text?: string }) => block.text ?? "").join("\n");
+const HINTS: [RegExp, string][] = [
   [/did not expose a targetable window/, "The app usually opened anyway: check cua.listWindows({ emit: false }) before launching it again."],
   [/window is minimized/, "Any input restores the window, but keys sent during the restore can be lost: send one input, take a fresh screenshot, then type."],
   [/unknown screenshotId/, "Take a fresh screenshot before coordinate actions; an accessibility-only read clears the coordinate mapping."],
-].filter(([re]) => (re as RegExp).test(output)).map(([, hint]) => hint);
+];
+const hints = HINTS.filter(([re]) => re.test(output)).map(([, hint]) => hint);
 
 const verbose = flag("verbose");
 if (output.length > 15000 && !/emit:\s*false/.test(input.tool_input?.code ?? "") && !existsSync(verbose)) {
