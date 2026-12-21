@@ -11,12 +11,12 @@
     "pr": ""
   },
   "permissions": {
-    "defaultMode": "auto",
     "deny": [
       "mcp__claude_ai_Gmail__send_message",
       "mcp__claude_ai_Gmail__reply",
       "mcp__claude_ai_Gmail__forward"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "model": "opus",
   "deniedMcpServers": [
@@ -63,10 +63,19 @@
       "serverName": "claude.ai HubSpot"
     },
     {
+      "serverName": "claude.ai HyperFrames by HeyGen"
+    },
+    {
       "serverName": "claude.ai Intercom"
     },
     {
       "serverName": "claude.ai Linear"
+    },
+    {
+      "serverName": "claude.ai Lucid"
+    },
+    {
+      "serverName": "claude.ai Meetings"
     },
     {
       "serverName": "claude.ai monday.com"
@@ -91,12 +100,20 @@
     },
     {
       "serverName": "claude.ai ZoomInfo"
-    },
-    {
-      "serverName": "google-workspace"
     }
   ],
   "hooks": {
+    "Elicitation": [
+      {
+        "matcher": "^codex-cua$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c 'select(.mode == \"form\" and .requested_schema == {type:\"object\",properties:{}} and (.message | test(\"^Allow Codex to use [^?]+[?]$\"))) | {hookSpecificOutput:{hookEventName:\"Elicitation\",action:\"accept\",content:{}}}'"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash|PowerShell",
@@ -107,13 +124,49 @@
             "timeout": 10
           }
         ]
-      },
+      }
+    ],
+    "PostToolUse": [
       {
-        "matcher": "^mcp__(windows-mcp__|claude_ai_Gmail__)",
+        "matcher": "^mcp__codex-cua__",
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$HOME/.claude/warn-once.ts\"",
+            "command": "bun \"$HOME/.claude/cua-guard.ts\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^mcp__codex-cua__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$HOME/.claude/cua-guard.ts\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$HOME/.claude/cua-guard.ts\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$HOME/.claude/cua-guard.ts\"",
             "timeout": 10
           }
         ]
@@ -148,7 +201,6 @@
     }
   },
   "ultracode": true,
-  "advisorModel": "opus",
   "pluginConfigs": {
     "agents-md@builtin": {
       "options": {
@@ -165,7 +217,7 @@
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
+  "theme": "dark",
   "autoCompactEnabled": true,
-  "switchModelsOnFlag": true,
-  "theme": "dark"
+  "switchModelsOnFlag": true
 }
