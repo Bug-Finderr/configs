@@ -5,14 +5,12 @@
 /* Root Variables */
 :root {
 	--accent: var(--theme-accent);
-	--icons-font: "Segoe Fluent Icons";
 	--icons-font-fallback: "FiraCode Nerd Font Propo", "FiraCode Nerd Font", "Segoe Fluent Icons";
 	--system-font: "Segoe UI Variable", "Segoe UI";
 	--border-radius: 8px;
 	--border-radius2: 6px;
 	--fontSize: 12px;
 	--iconSize: 16px;
-	--fontSizeLarge: 16px;
 	--warning: #e6b450;
 	--danger: #f07178;
 	--success: #9ece6a;
@@ -412,7 +410,6 @@
 	padding: 8px 16px;
 	margin: 2px;
 	background-color: var(--background2);
-	/* border: 1px solid var(--border); */
 	color: var(--background2);
 	border-radius: var(--border-radius2);
 }
@@ -442,7 +439,6 @@
 .volume-widget .icon {
 	color: var(--text);
 	font-family: var(--icons-font-fallback);
-	font-size: var(--iconSize);
 }
 
 .volume-widget .icon.muted {
@@ -542,10 +538,6 @@
 }
 
 /* Inline system status */
-.system-status {
-	padding: 0 4px;
-}
-
 .system-status .container,
 .system-status .widget {
 	background-color: transparent;
@@ -553,44 +545,21 @@
 }
 
 .system-status .widget {
-	padding: 0 5px;
 	margin: 0;
 	border-radius: 0;
 }
 
 .system-status .label {
-	font-size: 11px;
 	padding-bottom: 0;
-}
-
-.system-status .icon {
-	font-size: 13px;
-	padding-bottom: 0;
-}
-
-.system-status .traffic-widget {
-	min-width: 76px;
-	max-width: 76px;
 }
 
 .system-status .traffic-widget .label {
 	font-family: var(--system-font);
-	font-weight: 500;
 }
 
 .system-status .traffic-widget .icon {
 	color: var(--accent);
 	font-family: "FiraCode Nerd Font Propo", "FiraCode Nerd Font";
-	font-size: 14px;
-	padding: 0;
-	min-width: 12px;
-	max-width: 12px;
-}
-
-.system-status .cpu-widget .icon,
-.system-status .memory-widget .icon,
-.system-status .battery-widget .icon {
-	padding-right: 4px;
 }
 
 .system-status .taskbar-toggle .icon {
@@ -796,17 +765,6 @@
 	min-width: 32px;
 	max-width: 32px;
 }
-.system-status .brightness-widget .icon {
-	color: transparent;
-	font-size: 1px;
-	min-width: 15px;
-	max-width: 15px;
-	min-height: 15px;
-	max-height: 15px;
-	background-image: url("assets/sun-filled.svg");
-	background-position: center;
-	background-repeat: no-repeat;
-}
 
 /* Shared popup controls and content spacing. */
 .claude-usage .icon, .codex-usage .icon {
@@ -891,8 +849,6 @@
 .systray {
 	background: var(--bar-surface);
 }
-
-/* Icon being dragged, we already apply some transparency to it so you don't need to use it */
 
 .systray .pinned-container.drop-target {
 	background: var(--background);

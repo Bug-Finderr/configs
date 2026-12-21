@@ -1,23 +1,11 @@
 # YASB
 
-YASB reads this folder directly through `YASB_CONFIG_HOME`. Edit here; no copies or symlinks are needed. Config and style changes reload automatically.
+Point the user env var `YASB_CONFIG_HOME` at this folder. YASB reads it in place and reloads on change.
 
 ![Bar](preview.png)
 
-## Controls
+`config.yaml` leaves out settings that equal YASB's defaults (checked against 2.0.9), so a YASB upgrade that changes a default can change the bar. Its click actions run the helper scripts from `D:\Files\Dev\configs`.
 
-- CPU, memory, network, usage, clock, brightness and volume: left click opens details.
-- Volume: scroll adjusts; middle click mutes; right click cycles outputs.
-- Brightness: scroll adjusts; middle click opens the right-pill editor.
-- Wallpaper: left click opens the native gallery; middle click opens themes; right click selects the next image. Wallpaper changes apply to all desktops.
-- Taskbar: left click toggles; middle click shows; right click hides.
+The right-pill editor (middle-click brightness) saves `right-pill.json` and generates `right-pill.css`. Width `0` is automatic, and an empty glyph keeps native state icons. The theme panel (middle-click wallpaper) saves `theme-settings.json` and generates `palette.css`. The accent follows the wallpaper, and wallpaper changes apply to all desktops. `yasb_colors.css` and logs are generated, not source files.
 
-## Customization
-
-The right-pill editor saves `right-pill.json` and `right-pill.css`. Width `0` is automatic; an empty glyph keeps native state icons. Preview tests the live bar; Apply saves; Revert restores the saved style. Closing cancels an unapplied preview.
-
-Theme settings live in `theme-settings.json`; generated colors live in `palette.css`. Edit through the theme panel. The accent follows the wallpaper. `yasb_colors.css` and logs are generated, not source files.
-
-## Requirements
-
-YASB 2.0.7, PowerShell 7, thide, Nerd Fonts and Segoe Fluent Icons. Usage widgets require their matching account logins. Keep the licenses and signed files in `vendor/VirtualDesktop` unchanged.
+Requires PowerShell 7, thide, Nerd Fonts and Segoe Fluent Icons. `wallpaper-accent.ps1` installs the VirtualDesktop module on first use.
