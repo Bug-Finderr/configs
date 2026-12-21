@@ -50,17 +50,7 @@ warp-cli connect
 
 The app is the free "Cloudflare One Client" (also called "1.1.1.1"), on Windows, macOS and Linux. It reconnects by itself after its service restarts. `warp-cli disconnect` turns it off, and speeds go straight back to normal. If it never connects, the network blocks WARP too; try a filter-bypass tool below.
 
-Measured on one Wi-Fi that blocks sites by name:
-
-| | Without WARP | With WARP |
-|---|---|---|
-| Blocked sites that open | 0 of 6 | 6 of 6 |
-| Large downloads | 37 to 71 Mbps | 65 Mbps from every server |
-| Upload | 37 Mbps | 22 Mbps |
-| Delay to Google | 26 ms | 42 ms |
-| First lookup of a new site | about 45 ms | 75 to 230 ms |
-
-It used about 150 MB of memory and 1 to 4% CPU while downloading.
+On one Wi-Fi that blocks sites by name, WARP opened all 6 blocked sites. Downloads held about 65 Mbps, but upload dropped from 37 to 22 Mbps, delay rose about 16 ms and first lookups of a new site got slower.
 
 WARP can push Tailscale peers that connected directly onto Tailscale's slower relay. If `tailscale status` shows "relay" for a peer that needs full speed, disconnect WARP.
 

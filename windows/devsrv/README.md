@@ -2,18 +2,7 @@
 
 `devsrv` runs dev servers from a watchdog that lives outside any agent session, so an agent's background time limit never kills them.
 
-```sh
-devsrv up web --port 3000 --cwd D:/Files/Dev/app -- bun run dev   # start, or say it is already running
-devsrv ls                                                          # port, pid, memory, uptime, last activity
-devsrv down web
-```
-
-Every 30 seconds the watchdog:
-
-- restarts a server that died, waiting longer after each quick crash, and gives up after 5 crashes within a minute of starting (`ls` says so);
-- restarts the biggest `next dev` server over 2.5 GB when free memory drops under 1.5 GB, and otherwise logs once per low spell the 3 biggest processes it does not own, which it leaves alone;
-- stops a server whose port has had no connection for 2 hours (`devsrv up` brings it back);
-- kills processes a server left behind when its parent died, by process id.
+The watchdog restarts crashed servers (and gives up on repeated fast crashes), restarts the biggest `next dev` server when RAM runs low, stops servers left idle, and kills orphaned children. The `DEVSRV_*` settings at the top of `devsrv.ts` set the idle and memory limits, and let a test watchdog use its own folder and port.
 
 State and logs live in `%LOCALAPPDATA%\devsrv`. Restarting the watchdog restarts the servers.
 
@@ -31,4 +20,4 @@ Register-ScheduledTask -TaskName devsrv `
 Start-ScheduledTask devsrv
 ```
 
-`conhost.exe --headless` keeps the watchdog's console window from showing. Test runs can point a separate watchdog elsewhere with the `DEVSRV_*` settings at the top of `devsrv.ts`.
+`conhost.exe --headless` keeps the watchdog's console window from showing.

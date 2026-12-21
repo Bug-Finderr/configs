@@ -1,4 +1,4 @@
-param([string]$RenderPreview, [switch]$SelfTest, [switch]$ApplySaved)
+param([switch]$ApplySaved)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 $cssPath = Join-Path $PSScriptRoot 'right-pill.css'
@@ -27,7 +27,7 @@ $icons = [ordered]@{'Native'='';'Arrow down'=[string][char]0xf063;'Chevron down'
   <Style TargetType="Button"><Setter Property="Padding" Value="14,7"/><Setter Property="Margin" Value="6,0,0,0"/></Style>
   <Style TargetType="TextBox"><Setter Property="Background" Value="#1F242D"/><Setter Property="Foreground" Value="#DDE2EA"/><Setter Property="BorderBrush" Value="#3A404C"/><Setter Property="Padding" Value="5"/></Style>
  </Window.Resources>
- <Grid x:Name="Root" Margin="20" Background="#15181E">
+ <Grid Margin="20" Background="#15181E">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="76"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <TextBlock Text="Right pill" FontSize="20" FontWeight="SemiBold"/>
   <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
@@ -191,23 +191,4 @@ $window.FindName('Close').Add_Click({$window.Close()})
 $window.Add_Closing({if($script:previewActive){Write-Styles $script:committedCss}})
 Update-Preview
 if($ApplySaved){Write-Styles (Build-Css (Read-State)); return}
-if($SelfTest){
-    $s=Read-State;$css=Build-Css $s
-    if($s.items.Count -ne 8 -or $css -notmatch 'battery-widget'){throw 'Incomplete editor state'}
-    $original=$script:controls[0].fields.width.Text;$script:controls[0].fields.width.Text='invalid'
-    $rejected=$false;try{Read-State|Out-Null}catch{$rejected=$true};$script:controls[0].fields.width.Text=$original
-    if(-not $rejected){throw 'Invalid width accepted'}
-    $baseline=[IO.File]::ReadAllText($cssPath)
-    try {
-        $window.FindName('Preview').RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        if(-not $script:previewActive -or [IO.File]::ReadAllText($cssPath) -ne $css){throw 'Live preview write failed'}
-        $window.FindName('Revert').RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        if($script:previewActive -or [IO.File]::ReadAllText($cssPath) -ne $baseline){throw 'Revert failed'}
-    }finally{Write-Styles $baseline;$script:previewActive=$false}
-    'Eight widgets, stylesheet generation, invalid input, live preview write, and revert passed.'
-}
-if($RenderPreview){
-    $root=$window.FindName('Root');$root.Measure([Windows.Size]::new(970,550));$root.Arrange([Windows.Rect]::new(0,0,970,550));$root.UpdateLayout()
-    $bitmap=[Windows.Media.Imaging.RenderTargetBitmap]::new(970,550,96,96,[Windows.Media.PixelFormats]::Pbgra32);$bitmap.Render($root)
-    $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new();$encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap));$stream=[IO.File]::Create($RenderPreview);try{$encoder.Save($stream)}finally{$stream.Dispose()}
-}elseif(-not $SelfTest){[void]$window.ShowDialog()}
+[void]$window.ShowDialog()

@@ -1,11 +1,5 @@
 param(
-    [string]$PalettePath = (Join-Path $PSScriptRoot "palette.css"),
-    [string]$ApplyPreset,
-    [ValidateSet("preset", "wallpaper", "system")]
-    [string]$AccentSource,
-    [switch]$RestoreBackup,
-    [switch]$NoReload,
-    [switch]$ValidateOnly
+    [string]$PalettePath = (Join-Path $PSScriptRoot "palette.css")
 )
 
 Set-StrictMode -Version Latest
@@ -130,7 +124,6 @@ function ConvertTo-PaletteCss {
     param([string]$Name, [System.Collections.IDictionary]$Palette)
 
     $barSurface = ConvertTo-RgbaColor -Color $Palette.Background -Alpha "0.80"
-    $barSurface2 = ConvertTo-RgbaColor -Color $Palette.Background2 -Alpha "0.82"
     $backgroundColor = [Windows.Media.ColorConverter]::ConvertFromString($Palette.Background)
     $accentBinding = if ($Palette.Contains("SystemAccent") -and $Palette.SystemAccent) { "var(--yasb-accent)" } else { $Palette.Accent }
     return @"
@@ -140,7 +133,6 @@ function ConvertTo-PaletteCss {
 	--background-rgb: $($backgroundColor.R), $($backgroundColor.G), $($backgroundColor.B);
 	--background2: $($Palette.Background2);
 	--bar-surface: $barSurface;
-	--bar-surface2: $barSurface2;
 	--mutedBG: $($Palette.MutedBG);
 	--border: $($Palette.Border);
 	--text: $($Palette.Text);
@@ -163,13 +155,11 @@ function Write-Palette {
     }
 
     [System.IO.File]::WriteAllText($PalettePath, $Content, [System.Text.UTF8Encoding]::new($false))
-    if (-not $NoReload) {
-        $stylesheetPath = Join-Path (Split-Path -Parent $PalettePath) "styles.css"
-        if (Test-Path -LiteralPath $stylesheetPath) {
-            [System.IO.File]::SetLastWriteTime($stylesheetPath, [DateTime]::Now)
-        } else {
-            throw "Stylesheet does not exist: $stylesheetPath"
-        }
+    $stylesheetPath = Join-Path (Split-Path -Parent $PalettePath) "styles.css"
+    if (Test-Path -LiteralPath $stylesheetPath) {
+        [System.IO.File]::SetLastWriteTime($stylesheetPath, [DateTime]::Now)
+    } else {
+        throw "Stylesheet does not exist: $stylesheetPath"
     }
 }
 
@@ -334,37 +324,6 @@ foreach ($entry in $presets.GetEnumerator()) {
 }
 
 $window = [Windows.Markup.XamlReader]::Parse($xaml)
-if ($ValidateOnly) {
-    $sampleCss = ConvertTo-PaletteCss -Name "Validation" -Palette $presets["Cold Slate"]
-    if ($sampleCss -notmatch '--bar-surface:\s*rgba\(21, 24, 30, 0\.80\);') {
-        throw "Palette panel did not generate the expected glass surface."
-    }
-    "Palette panel valid: $($presets.Count) presets"
-    exit 0
-}
-
-if ($ApplyPreset) {
-    $match = $presets.Keys | Where-Object { $_ -ieq $ApplyPreset } | Select-Object -First 1
-    if (-not $match) {
-        throw "Unknown preset '$ApplyPreset'. Available: $($presets.Keys -join ', ')"
-    }
-    $source = if ($AccentSource) { $AccentSource } else { (Get-ThemeSettings).accentSource }
-    $effective = Get-EffectivePalette -Palette $presets[$match] -Source $source
-    Write-Palette (ConvertTo-PaletteCss -Name $match -Palette $effective)
-    Write-ThemeSettings -PaletteName $match -Source $source
-    "Applied palette: $match ($source accent)"
-    exit 0
-}
-
-if ($RestoreBackup) {
-    $backupPath = "$PalettePath.bak"
-    if (-not (Test-Path -LiteralPath $backupPath)) {
-        throw "Palette backup does not exist: $backupPath"
-    }
-    Write-Palette ([System.IO.File]::ReadAllText($backupPath))
-    "Restored palette backup"
-    exit 0
-}
 
 if (-not (Test-Path -LiteralPath $PalettePath)) {
     throw "Palette file does not exist: $PalettePath"
@@ -375,8 +334,7 @@ if (-not (Test-Path -LiteralPath $PalettePath)) {
 $launchCss = [System.IO.File]::ReadAllText($PalettePath)
 $launchSettings = if (Test-Path -LiteralPath $settingsPath) { [System.IO.File]::ReadAllText($settingsPath) } else { $null }
 $currentSettings = Get-ThemeSettings
-$backupPath = "$PalettePath.bak"
-$backupCreated = $false
+$canUndo = $false
 $selectedName = $null
 $cards = @{}
 
@@ -520,11 +478,8 @@ $accentSourceChoice.Add_SelectionChanged({
 
 $applyButton.Add_Click({
     if (-not $script:selectedName) { return }
-    if (-not $script:backupCreated) {
-        [System.IO.File]::WriteAllText($script:backupPath, $script:launchCss, [System.Text.UTF8Encoding]::new($false))
-        $script:backupCreated = $true
-        $script:restoreButton.IsEnabled = $true
-    }
+    $script:canUndo = $true
+    $script:restoreButton.IsEnabled = $true
     $source = [string]$script:accentSourceChoice.SelectedItem.Tag
     $effective = Get-EffectivePalette -Palette $script:presets[$script:selectedName] -Source $source
     Write-Palette (ConvertTo-PaletteCss -Name $script:selectedName -Palette $effective)
@@ -533,7 +488,7 @@ $applyButton.Add_Click({
 })
 
 $restoreButton.Add_Click({
-    if (-not $script:backupCreated) { return }
+    if (-not $script:canUndo) { return }
     Write-Palette $script:launchCss
     if ($null -ne $script:launchSettings) {
         [System.IO.File]::WriteAllText($script:settingsPath, $script:launchSettings, [System.Text.UTF8Encoding]::new($false))
@@ -542,7 +497,7 @@ $restoreButton.Add_Click({
     }
     $script:statusText.Text = "Launch palette restored."
     $script:restoreButton.IsEnabled = $false
-    $script:backupCreated = $false
+    $script:canUndo = $false
 })
 
 $communityButton.Add_Click({

@@ -1,13 +1,9 @@
 # PowerShell
 
-- `Microsoft.PowerShell_profile.ps1` - shared profile for PowerShell 7 and
-  Windows PowerShell 5.1.
-- `Optimize-PSReadlineHistory/` - history-optimizer Git submodule.
-
-The shared profile configures fnm, oh-my-posh, editors, PSReadLine, and aliases. Initialize the optimizer after cloning:
+`Optimize-PSReadlineHistory/` (a Git submodule) removes duplicate and short entries from PSReadLine history. Run it by hand from this folder, after `git submodule update --init` on a fresh clone:
 
 ```powershell
-git submodule update --init --recursive
+.\Optimize-PSReadlineHistory\Optimize-PSReadlineHistory.ps1 -SkipRunningPowerShellCheck -TrimLeadingWhitespace -MinimumCommandLength 5
 ```
 
 ## Profile activation

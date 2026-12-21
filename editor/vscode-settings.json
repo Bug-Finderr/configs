@@ -4,30 +4,24 @@
 	"console-ninja.featureSet": "Community",
 	"editor.fontLigatures": true,
 	"workbench.settings.applyToAllProfiles": [],
-	"database-client.autoSync": true,
-	"terminal.integrated.env.osx": {},
 	"workbench.activityBar.location": "top",
 	"editor.minimap.enabled": false,
 	"git.autofetch": true,
-	"redhat.telemetry.enabled": false,
 	"workbench.startupEditor": "none",
 	"editor.tokenColorCustomizations": {
 		"textMateRules": [
 			{
 				"scope": [
-					// the following elements will be in italic
-					//   (=Fira Code iScript)
 					"comment",
-					"keyword.control.import.js", // import
-					"keyword.control.export.js", // export
-					"keyword.control.from.js", // from
-					// "constant", // String, Number, Boolean…, this, super
-					"storage.modifier", // static keyword
-					"storage.type.class", // class keyword
-					"storage.type.php", // typehints in methods keyword
-					"keyword.other.new.php", // new
-					"entity.other.attribute-name", // html attributes
-					"fenced_code.block.language.markdown" // markdown language modifier
+					"keyword.control.import.js",
+					"keyword.control.export.js",
+					"keyword.control.from.js",
+					"storage.modifier",
+					"storage.type.class",
+					"storage.type.php",
+					"keyword.other.new.php",
+					"entity.other.attribute-name",
+					"fenced_code.block.language.markdown"
 				],
 				"settings": {
 					"fontStyle": "italic"
@@ -35,8 +29,7 @@
 			},
 			{
 				"scope": [
-					// the following elements will be displayed in bold
-					"entity.name.type.class" // class names
+					"entity.name.type.class"
 				],
 				"settings": {
 					"fontStyle": "bold"
@@ -44,8 +37,7 @@
 			},
 			{
 				"scope": [
-					// the following elements will be displayed in bold and italic
-					"entity.name.section.markdown" // markdown headlines
+					"entity.name.section.markdown"
 				],
 				"settings": {
 					"fontStyle": "italic bold"
@@ -53,8 +45,6 @@
 			},
 			{
 				"scope": [
-					// the following elements will be excluded from italics
-					//   (VSCode has some defaults for italics)
 					"invalid",
 					"keyword.operator",
 					"constant.numeric.css",
@@ -104,14 +94,12 @@
 		"vscode-insiders",
 		"docker-desktop"
 	],
-	"terminal.integrated.env.linux": {},
 	"editor.formatOnPaste": true,
 	"postman.settings.dotenv-detection-notification-visibility": false,
 	"github.copilot.nextEditSuggestions.enabled": true,
 	"chat.editing.confirmEditRequestRetry": false,
 	"git.confirmSync": false,
 	"chat.editing.confirmEditRequestRemoval": false,
-	"figma.autocompleteBlocks": true,
 	"git.allowForcePush": true,
 	"git.autoStash": true,
 	"git.terminalGitEditor": true,
@@ -137,17 +125,6 @@
 	"python.languageServer": "Default",
 	"python.analysis.typeCheckingMode": "standard",
 	"python.pyrefly.disableTypeErrors": true,
-	"sonarlint.rules": {
-		"typescript:S6606": {
-			"level": "off"
-		},
-		"typescript:S6759": {
-			"level": "off"
-		},
-		"typescript:S4043": {
-			"level": "off"
-		}
-	},
 	"js/ts.updateImportsOnFileMove.enabled": "always",
 	"go.toolsManagement.autoUpdate": true,
 	"docker.extension.dockerEngineAvailabilityPrompt": false,
@@ -164,17 +141,9 @@
 		"editor.defaultFormatter": "vscode.css-language-features"
 	},
 	"docker.extension.enableComposeLanguageServer": false,
-	"terminal.external.linuxExec": "kitty",
-	"terminal.external.osxExec": "Ghostty.app",
 	"terminal.integrated.enableImages": true,
 	"explorer.confirmDelete": false,
 	"biome.lsp.bin": "C:\\Users\\Sudharsan\\AppData\\Local\\Programs\\Biome\\biome.exe",
-	"sonarlint.pathToNodeExecutable": "C:\\Users\\Sudharsan\\AppData\\Roaming\\fnm\\node-versions\\v26.1.0\\installation\\node.exe",
-	"yaml.schemas": {
-		"file:///c%3A/Users/Sudharsan/.vscode/extensions/continue.continue-1.2.22-win32-x64/config-yaml-schema.json": [
-			".continue/**/*.yaml"
-		]
-	},
 	"chat.instructionsFilesLocations": {
 		".github/instructions": true,
 		".claude/rules": true,
@@ -217,14 +186,6 @@
 		"editor.defaultFormatter": "vscode.json-language-features"
 	},
 	"githubPullRequests.pullBranch": "never",
-	"yaml.disableSchemaDetection": [
-		"**/.github/workflows/*.yml",
-		"**/.github/workflows/*.yaml",
-		"**/.gitea/workflows/*.yml",
-		"**/.gitea/workflows/*.yaml",
-		"**/.forgejo/workflows/*.yml",
-		"**/.forgejo/workflows/*.yaml"
-	],
 	"js/ts.experimental.useTsgo": true,
 	"[typescriptreact]": {
 		"editor.defaultFormatter": "oxc.oxc-vscode"

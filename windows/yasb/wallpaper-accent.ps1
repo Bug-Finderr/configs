@@ -191,7 +191,8 @@ if ($Preview) {
 }
 
 if ($SyncDesktops) {
-    Import-Module (Join-Path $PSScriptRoot 'vendor\VirtualDesktop\VirtualDesktop.psd1') -DisableNameChecking
+    if (-not (Get-Module -ListAvailable VirtualDesktop)) { Install-Module VirtualDesktop -RequiredVersion 1.5.11 -Scope CurrentUser -Force }
+    Import-Module VirtualDesktop -DisableNameChecking
     Set-AllDesktopWallpapers -Path ([IO.Path]::GetFullPath($ImagePath)) -ErrorAction Stop
 }
 
