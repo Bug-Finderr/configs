@@ -45,6 +45,23 @@ goals = true
 
 My own skills are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills), which has install steps for other machines and agents.
 
+## MCP servers to add when needed
+
+These stay uninstalled because each one adds tools to every session. Add one for the job, then remove it with `claude mcp remove <name> -s user`, and from T3's Settings > Tools if you copied it there.
+
+- **chrome-android** ([chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)) lets an agent drive Chrome on an Android phone, for checking a site on a real device. It uses the phone's own Chrome profile, signed in wherever you are. Turn on USB debugging on the phone, plug it in, allow the debugging prompt, open Chrome there, then run:
+
+  ```sh
+  adb forward tcp:9222 localabstract:chrome_devtools_remote
+  claude mcp add chrome-android -s user -- npx -y chrome-devtools-mcp@latest --wsEndpoint=ws://127.0.0.1:9222/devtools/browser/
+  ```
+
+- **google-workspace** ([google_workspace_mcp](https://github.com/taylorwilsdon/google_workspace_mcp)) edits Google Docs, Sheets and Drive as you. Use it when a claude.ai Google connector refuses a change, such as the Drive connector refusing to rename, move, trash or share a file it didn't make. It needs a Google Cloud project with the Drive, Docs and Sheets APIs turned on, and an OAuth client of type "Desktop app" saved as `~/.google_workspace_mcp/client_secret.json`:
+
+  ```sh
+  claude mcp add google-workspace -s user -e GOOGLE_CLIENT_SECRET_PATH=~/.google_workspace_mcp/client_secret.json -- uvx workspace-mcp --single-user --tools docs sheets drive
+  ```
+
 ## Log pruning
 
 `prune-agent-logs.ts` runs weekly (the Windows task is in the [Windows README](../windows/README.md#agent-log-pruning)) and deletes:
