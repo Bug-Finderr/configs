@@ -171,7 +171,7 @@ function stop(s: Server, procs: Procs) {
 
 function tick() {
   // A scan costs about a CPU-second, so with nothing to watch it only runs to log what fills low RAM.
-  if (!Object.values(servers).some((s) => s.status === "running" || s.tree.length)) {
+  if (!Object.values(servers).some((s) => s.status === "running")) {
     const low = freemem() / MB < LOW_FREE_MB;
     if (!low) lowMemoryLogged = false;
     if (!low || lowMemoryLogged) return;
