@@ -3,6 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { freemem, uptime } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
+import { heatGuard } from "./heat.ts";
 
 type Proc = { pid: number; ppid: number; name: string; rss: number; created: number; cmd: string | null };
 type Ident = { pid: number; created: number };
@@ -28,6 +29,8 @@ const API = `http://127.0.0.1:${setting("DEVSRV_API_PORT", 47615)}`;
 const TICK_MS = setting("DEVSRV_TICK_S", 30) * 1000;
 const IDLE_MS = setting("DEVSRV_IDLE_MIN", 120) * 60_000;
 const LOW_FREE_MB = setting("DEVSRV_LOW_FREE_MB", 1536);
+const HOT_C = setting("DEVSRV_HOT_C", 90);
+const HOT_MS = setting("DEVSRV_HOT_MIN", 2) * 60_000;
 const NEXT_MAX_MB = setting("DEVSRV_NEXT_MAX_MB", 2560);
 const FAST_CRASH_MS = 60_000;
 const MAX_FAST_CRASHES = 5;
@@ -293,7 +296,8 @@ function daemon() {
     },
   });
   log(`daemon ${process.pid} watching ${Object.keys(servers).length} servers, state in ${HOME}`);
-  const loop = () => serial(tick).catch(() => {}).finally(() => setTimeout(loop, TICK_MS));
+  const checkHeat = heatGuard(HOT_C, HOT_MS, log);
+  const loop = () => serial(() => (checkHeat(), tick())).catch(() => {}).finally(() => setTimeout(loop, TICK_MS));
   loop();
 }
 
