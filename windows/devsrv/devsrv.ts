@@ -29,7 +29,6 @@ const API = `http://127.0.0.1:${setting("DEVSRV_API_PORT", 47615)}`;
 const TICK_MS = setting("DEVSRV_TICK_S", 30) * 1000;
 const IDLE_MS = setting("DEVSRV_IDLE_MIN", 120) * 60_000;
 const LOW_FREE_MB = setting("DEVSRV_LOW_FREE_MB", 1536);
-const HOT_C = setting("DEVSRV_HOT_C", 90);
 const HOT_MS = setting("DEVSRV_HOT_MIN", 2) * 60_000;
 const NEXT_MAX_MB = setting("DEVSRV_NEXT_MAX_MB", 2560);
 const FAST_CRASH_MS = 60_000;
@@ -296,7 +295,7 @@ function daemon() {
     },
   });
   log(`daemon ${process.pid} watching ${Object.keys(servers).length} servers, state in ${HOME}`);
-  const checkHeat = heatGuard(HOT_C, HOT_MS, log);
+  const checkHeat = heatGuard(HOT_MS, log);
   const loop = () => serial(() => (checkHeat(), tick())).catch(() => {}).finally(() => setTimeout(loop, TICK_MS));
   loop();
 }
