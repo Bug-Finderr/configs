@@ -12,7 +12,7 @@ Claude Code, Codex and T3 Code settings are in [`../agents`](../agents/). Comman
 
 Windows has no single switch for LF, so it is set where files are made:
 
-- **Git:** link [`gitattributes`](gitattributes) as `~/.config/git/attributes`. Every repo without its own rule then checks out and commits LF, except `.bat` and `.cmd`.
+- **Git:** link [`gitattributes`](gitattributes) as `~/.config/git/attributes`. Every repo without its own rule then checks out and commits LF, except `.bat` and `.cmd`. Files a repo already stores with CRLF stay that way.
 - **VS Code and Zed:** their settings in [`../editor`](../editor/) create new files with LF.
 - **PowerShell, Notepad and Python** still write CRLF to new files. Git turns that into LF on commit.
 
