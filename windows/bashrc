@@ -1,0 +1,12 @@
+# Every bash on the PC loads this through BASH_ENV: any agent's commands, .sh files and terminals.
+
+jq() { command jq -b "$@"; } # plain line endings
+python() { command python -X utf8 "$@"; } # -I ignores PYTHONUTF8
+python3() { python "$@"; }
+
+# Git Bash turns an argument like /staging into C:/Program Files/Git/staging. These starts are left alone.
+# Missing on purpose: /b /c /d /h /t /u /etc /mingw64 /C /D, which are its own folders and the drives.
+if [[ -z ${MSYS2_ARG_CONV_EXCL+set} ]]; then
+  printf -v MSYS2_ARG_CONV_EXCL '/%s;' a e{d,m,n,v,x} f g {i..l} m{a,e,n,o,u,y} {n..s} {v..z} _ A B {E..Z}
+  export MSYS2_ARG_CONV_EXCL=${MSYS2_ARG_CONV_EXCL%;}
+fi
