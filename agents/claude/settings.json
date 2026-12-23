@@ -5,7 +5,7 @@
     "PYTHONUTF8": "1",
     "PYTHONIOENCODING": "utf-8",
     "BASH_MAX_TIMEOUT_MS": "120000",
-    "MSYS2_ARG_CONV_EXCL": "/a;/ed;/em;/en;/ev;/ex;/f;/g;/i;/j;/k;/l;/m;/n;/o;/p;/q;/r;/s;/v;/w;/x;/y;/z;/_"
+    "MSYS2_ARG_CONV_EXCL": "/a;/ed;/em;/en;/ev;/ex;/f;/g;/i;/j;/k;/l;/m;/n;/o;/p;/q;/r;/s;/v;/w;/x;/y;/z;/_;/A;/B;/E;/F;/G;/H;/I;/J;/K;/L;/M;/N;/O;/P;/Q;/R;/S;/T;/U;/V;/W;/X;/Y;/Z"
   },
   "attribution": {
     "commit": "",

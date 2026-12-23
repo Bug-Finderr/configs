@@ -4,9 +4,9 @@ Claude Code, Codex and T3 Code settings are in [`../agents`](../agents/). Comman
 
 ## Git Bash
 
-Git for Windows no longer ships `unzip` and `bc`, and some Windows programs print Windows line endings or the old text encoding. [`bashrc`](bashrc) fixes both for Git Bash and for Claude's Bash tool. Run `winget install frippery.busybox-w32`, then link `~/.bashrc` to the file.
+Git for Windows no longer ships `unzip` and `bc`, and some Windows programs print Windows line endings or the old text encoding. [`bashrc`](bashrc) fixes both for Git Bash and for Claude's Bash tool. Save the Unicode build of [busybox-w32](https://frippery.org/busybox/) (`busybox64u.exe`) as `~/.local/bin/busybox.exe`, then link `~/.bashrc` to the file. The plain build, which winget installs, breaks file names with accents when it unzips.
 
-`MSYS2_ARG_CONV_EXCL` in [`settings.json`](../agents/claude/settings.json) stops Git Bash from turning an argument like `/staging` into `C:/Program Files/Git/staging`. It lists the starts of paths to leave alone. Paths starting with b, c, d, h, t or u still change, because `/bin`, `/c`, `/d`, `/home`, `/tmp` and `/usr` need it, and so does `/etc`.
+`MSYS2_ARG_CONV_EXCL` in [`settings.json`](../agents/claude/settings.json) stops Git Bash from turning an argument like `/staging` into `C:/Program Files/Git/staging`. It lists the starts of paths to leave alone. Paths starting with a small b, c, d, h, t or u, `/etc`, `/C` or `/D` still change, because Git Bash's own folders and the drives need it.
 
 ## Agent log pruning
 
