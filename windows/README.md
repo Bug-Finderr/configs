@@ -6,7 +6,7 @@ Claude Code, Codex and T3 Code settings are in [`../agents`](../agents/). Comman
 
 Git for Windows no longer ships `unzip` and `bc`, and some Windows programs print Windows line endings or the old text encoding. [`bashrc`](bashrc) fixes both for Git Bash and for Claude's Bash tool. Run `winget install frippery.busybox-w32`, then link `~/.bashrc` to the file.
 
-`MSYS2_ARG_CONV_EXCL` in [`settings.json`](../agents/claude/settings.json) stops Git Bash from turning an argument like `/staging` into `C:/Program Files/Git/staging`. It lists the first letters to leave alone. Paths starting with b, c, d, h, t or u still change, because `/bin`, `/c`, `/d`, `/home`, `/tmp` and `/usr` need it.
+`MSYS2_ARG_CONV_EXCL` in [`settings.json`](../agents/claude/settings.json) stops Git Bash from turning an argument like `/staging` into `C:/Program Files/Git/staging`. It lists the starts of paths to leave alone. Paths starting with b, c, d, h, t or u still change, because `/bin`, `/c`, `/d`, `/home`, `/tmp` and `/usr` need it, and so does `/etc`.
 
 ## Agent log pruning
 
