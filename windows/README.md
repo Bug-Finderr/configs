@@ -4,7 +4,7 @@ Claude Code, Codex and T3 Code settings are in [`../agents`](../agents/). Comman
 
 ## Command line, for every agent and shell
 
-- **`python3`, `unzip`, `bc`, `strings`, `rev` and `identify`** are links in `~/.local/bin`, which must be on PATH. The middle four are hard links to the Unicode build of [busybox-w32](https://frippery.org/busybox/) (`busybox64u.exe`, as `busybox.exe` in the same folder); the plain build, which winget installs, breaks accented file names when it unzips. `python3.exe` and `identify.exe` are symbolic links to `python.exe` and `magick.exe`.
+- **`python3`, `unzip`, `bc`, `strings`, `rev` and `identify`** are links in `~/.local/bin`, which must come before `WindowsApps` on PATH, or Microsoft's fake `python3` wins. The middle four are hard links to the Unicode build of [busybox-w32](https://frippery.org/busybox/) (`busybox64u.exe`, as `busybox.exe` in the same folder); the plain build, which winget installs, breaks accented file names when it unzips. `python3.exe` and `identify.exe` are symbolic links to `python.exe` and `magick.exe`; skip `identify.exe` if ImageMagick came with its own.
 - **[`bashrc`](bashrc)** fixes `jq`, `python -I` and paths like `/staging` in Git Bash. Link it as `~/.bashrc` and set the user variable `BASH_ENV` to its full path, so scripts load it too.
 - **`PYTHONUTF8=1`** as a user variable stops Python from crashing on characters such as ✓.
 
