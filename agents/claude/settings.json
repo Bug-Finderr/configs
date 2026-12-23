@@ -4,7 +4,8 @@
     "NODE_OPTIONS": "--no-experimental-webstorage",
     "PYTHONUTF8": "1",
     "PYTHONIOENCODING": "utf-8",
-    "BASH_MAX_TIMEOUT_MS": "120000"
+    "BASH_MAX_TIMEOUT_MS": "120000",
+    "MSYS2_ARG_CONV_EXCL": "/a;/e;/f;/g;/i;/j;/k;/l;/m;/n;/o;/p;/q;/r;/s;/v;/w;/x;/y;/z;/_"
   },
   "attribution": {
     "commit": "",

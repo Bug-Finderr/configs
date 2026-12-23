@@ -1,0 +1,11 @@
+# Git Bash fixes, for Claude's Bash tool too. They don't reach commands run through timeout, xargs or a .sh file.
+
+jq() { command jq -b "$@"; } # plain line endings
+python() { command python -X utf8 "$@"; } # -I ignores PYTHONUTF8
+python3() { python "$@"; }
+identify() { magick identify "$@"; }
+
+for tool in unzip bc strings pgrep rev; do
+  eval "$tool() { busybox $tool \"\$@\"; }"
+done
+unset tool
