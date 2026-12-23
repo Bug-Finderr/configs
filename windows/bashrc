@@ -1,11 +1,10 @@
-# Git Bash fixes, for Claude's Bash tool too. They don't reach commands run through timeout, xargs or a .sh file.
+# Every bash on the PC loads this through BASH_ENV: any agent's commands, .sh files and terminals.
 
 jq() { command jq -b "$@"; } # plain line endings
 python() { command python -X utf8 "$@"; } # -I ignores PYTHONUTF8
 python3() { python "$@"; }
-identify() { magick identify "$@"; }
 
-for tool in unzip bc strings rev; do
-  eval "$tool() { busybox $tool \"\$@\"; }"
-done
-unset tool
+# Git Bash turns an argument like /staging into C:/Program Files/Git/staging. These starts are left alone.
+# Missing on purpose: /b /c /d /h /t /u /etc /C /D, which are its own folders and the drives.
+printf -v MSYS2_ARG_CONV_EXCL '/%s;' a e{d,m,n,v,x} f g {i..s} {v..z} _ A B {E..Z}
+export MSYS2_ARG_CONV_EXCL=${MSYS2_ARG_CONV_EXCL%;}

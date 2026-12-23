@@ -106,6 +106,7 @@
   "auto_indent_on_paste": true,
   "linked_edits": true,
   "format_on_save": "on",
+  "line_ending": "prefer_lf",
   "soft_wrap": "editor_width",
   "agent_servers": {
     "claude-acp": {

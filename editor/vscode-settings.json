@@ -80,6 +80,7 @@
 	"editor.linkedEditing": true,
 	"notebook.output.minimalErrorRendering": true,
 	"notebook.output.scrolling": true,
+	"files.eol": "\n",
 	"files.exclude": {
 		"**/__pycache__": true,
 		"**/.git": false

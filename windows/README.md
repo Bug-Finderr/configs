@@ -2,11 +2,19 @@
 
 Claude Code, Codex and T3 Code settings are in [`../agents`](../agents/). Commands here assume the clone is at `C:\Dev\configs`; change the path if it's elsewhere. A machine that only uses these configs keeps them current with an hourly 'Pull configs' task, which runs `git pull --ff-only` in this repo and in the skills repo at logon and every hour.
 
-## Git Bash
+## Command line, for every agent and shell
 
-Git for Windows no longer ships `unzip` and `bc`, and some Windows programs print Windows line endings or the old text encoding. [`bashrc`](bashrc) fixes both for Git Bash and for Claude's Bash tool. Save the Unicode build of [busybox-w32](https://frippery.org/busybox/) (`busybox64u.exe`) as `~/.local/bin/busybox.exe`, then link `~/.bashrc` to the file. The plain build, which winget installs, breaks file names with accents when it unzips.
+- **`python3`, `unzip`, `bc`, `strings`, `rev` and `identify`** are links in `~/.local/bin`, which must be on PATH. The middle four are hard links to the Unicode build of [busybox-w32](https://frippery.org/busybox/) (`busybox64u.exe`, as `busybox.exe` in the same folder); the plain build, which winget installs, breaks accented file names when it unzips. `python3.exe` and `identify.exe` are symbolic links to `python.exe` and `magick.exe`.
+- **[`bashrc`](bashrc)** fixes `jq`, `python -I` and paths like `/staging` in Git Bash. Link it as `~/.bashrc` and set the user variable `BASH_ENV` to its full path, so scripts load it too.
+- **`PYTHONUTF8=1`** as a user variable stops Python from crashing on characters such as ✓.
 
-`MSYS2_ARG_CONV_EXCL` in [`settings.json`](../agents/claude/settings.json) stops Git Bash from turning an argument like `/staging` into `C:/Program Files/Git/staging`. It lists the starts of paths to leave alone. Paths starting with a small b, c, d, h, t or u, `/C` or `/D` still change, and so do some starting with e, because Git Bash's own folders and the drives need it. Write a drive from F: on as `F:/...`, not `/f/...`.
+## Line endings
+
+Windows has no single switch for LF, so it is set where files are made:
+
+- **Git:** link [`gitattributes`](gitattributes) as `~/.config/git/attributes`. Every repo without its own rule then checks out and commits LF, except `.bat` and `.cmd`.
+- **VS Code and Zed:** their settings in [`../editor`](../editor/) create new files with LF.
+- **PowerShell, Notepad and Python** still write CRLF to new files. Git turns that into LF on commit.
 
 ## Agent log pruning
 
