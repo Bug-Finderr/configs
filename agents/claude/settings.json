@@ -154,19 +154,9 @@
       {
         "hooks": [
           {
-            "type": "command",
-            "command": "bun \"$HOME/.claude/cua-guard.ts\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bun \"$HOME/.claude/cua-guard.ts\"",
+            "type": "mcp_tool",
+            "server": "codex-cua",
+            "tool": "js_reset",
             "timeout": 10
           }
         ]

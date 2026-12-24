@@ -14,6 +14,7 @@ Link these files from the clone, as symbolic links (Windows needs Developer Mode
 | `~/.claude/cua-guard.ts` | `cua-guard.ts` |
 | `~/.codex/AGENTS.md` | `codex/AGENTS.md` |
 | `~/.codex/browser/config.toml` | `codex/browser/config.toml` |
+| `~/.playwright/cli.config.json` | `playwright/cli.config.json` |
 
 Then run `bun codex/setup-hooks.ts` once Codex is installed.
 
@@ -48,6 +49,17 @@ Each adds tools to every session, so add one for the job and remove it after.
 - [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp), pointed at an Android phone over adb: test a site in the phone's real Chrome.
 - [google_workspace_mcp](https://github.com/taylorwilsdon/google_workspace_mcp): edit Google Docs, Sheets and Drive as you, when a claude.ai Google connector refuses a change.
 
+## My Chrome
+
+Agents use my own Chrome, with its logins, through `playwright-cli` and the [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm). Claude in Chrome stays off:
+
+- It needs the extension and Claude Code on the [same claude.ai account](https://code.claude.com/docs/en/chrome). Playwright has no account, so every Claude account and Codex can share one profile at the same time.
+- Its permission popup opens in front of my work. [`playwright/cli.config.json`](playwright/cli.config.json) keeps Playwright in the background, and allows 10 seconds for slow screenshots of hidden tabs.
+
+Claude gets the steps from my edited `playwright-cli` skill, and Codex from one line in `codex/AGENTS.md`. Without that line, Codex types and clicks in my open windows.
+
+On a new machine, run `bun add -g @playwright/cli`, create `~/.playwright` and copy `~/.claude/skills/playwright-cli` from another PC. Save the token from the extension's page as the user variable `PLAYWRIGHT_MCP_EXTENSION_TOKEN`. To use the same token in another Chrome profile, open the extension's page there and run `localStorage.setItem("auth-token", "<token>")` in the console.
+
 ## Computer Use
 
 Claude drives the desktop through Codex's Computer Use, registered as a user MCP server named `codex-cua`. It stays out of T3 Code's shared MCP list so Codex doesn't load it twice, and it reads the Codex desktop app's current path on each start, so app updates carry over:
@@ -57,7 +69,8 @@ claude mcp add-json -s user codex-cua '{"type":"stdio","command":"pwsh.exe","arg
 ```
 
 - The `Elicitation` hook accepts only its "Allow Codex to use <app>?" prompt, so desktop work needs no approval cards. Sign-ins and forms still ask.
-- `cua-guard.ts` stops Claude from finishing until it resets a session it opened, which turns off the on-screen glow. It also adds a hint on known Windows errors and very long output.
+- The `Stop` hook releases the session, and its on-screen glow, when Claude finishes a reply.
+- `cua-guard.ts` adds a hint on known Windows errors and very long output.
 
 ## Log pruning
 
