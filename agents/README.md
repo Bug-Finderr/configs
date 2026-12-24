@@ -14,7 +14,7 @@ Link these files from the clone, as symbolic links (Windows needs Developer Mode
 | `~/.claude/cua-guard.ts` | `cua-guard.ts` |
 | `~/.codex/AGENTS.md` | `codex/AGENTS.md` |
 | `~/.codex/browser/config.toml` | `codex/browser/config.toml` |
-| `~/.playwright/cli.config.json` | `playwright/cli.config.json` |
+| `~/.playwright` (folder) | `playwright` |
 
 Then run `bun codex/setup-hooks.ts` once Codex is installed.
 
@@ -54,11 +54,11 @@ Each adds tools to every session, so add one for the job and remove it after.
 Agents use my own Chrome, with its logins, through `playwright-cli` and the [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm). Claude in Chrome stays off:
 
 - It needs the extension and Claude Code on the [same claude.ai account](https://code.claude.com/docs/en/chrome). Playwright has no account, so every Claude account and Codex can share one profile at the same time.
-- Its permission popup opens in front of my work. [`playwright/cli.config.json`](playwright/cli.config.json) keeps Playwright in the background, and allows 10 seconds for slow screenshots of hidden tabs.
+- Its permission popup opens in front of my work. [`playwright/cli.config.json`](playwright/cli.config.json) keeps Playwright in the background, and [`keep-drawing.mjs`](playwright/keep-drawing.mjs) stops screenshots of hidden tabs from hanging.
 
 Claude gets the steps from my edited `playwright-cli` skill, and Codex from one line in `codex/AGENTS.md`. Without that line, Codex types and clicks in my open windows.
 
-On a new machine, run `bun add -g @playwright/cli`, create `~/.playwright` and copy `~/.claude/skills/playwright-cli` from another PC. Save the token from the extension's page as the user variable `PLAYWRIGHT_MCP_EXTENSION_TOKEN`. To use the same token in another Chrome profile, open the extension's page there and run `localStorage.setItem("auth-token", "<token>")` in the console.
+On a new machine, run `bun add -g @playwright/cli` and copy `~/.claude/skills/playwright-cli` from another PC. Save the token from the extension's page as the user variable `PLAYWRIGHT_MCP_EXTENSION_TOKEN`. To use the same token in another Chrome profile, open the extension's page there and run `localStorage.setItem("auth-token", "<token>")` in the console.
 
 ## Computer Use
 

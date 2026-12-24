@@ -1,4 +1,4 @@
 {
   "background": true,
-  "timeouts": { "action": 10000 }
+  "browser": { "initPage": ["keep-drawing.mjs"] }
 }
