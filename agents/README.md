@@ -56,9 +56,14 @@ Agents use my own Chrome, with its logins, through `playwright-cli` and the [Pla
 - **Accounts:** it works only while the extension and Claude Code are signed in to the [same claude.ai account](https://code.claude.com/docs/en/chrome). Playwright has no account, so every Claude account and Codex can use one Chrome profile at the same time.
 - **Focus:** its site permission popup opens in front of my work. Playwright asks nothing once its token is set, and `background` in [`playwright/cli.config.json`](playwright/cli.config.json) keeps Chrome behind. A site that opens its own window can still come forward.
 
-The 10 second limit in that file is for screenshots: Chrome 159 draws a hidden tab about once a second, so one takes 3 to 4 seconds. Chrome 162 should fix that.
+The file also doubles the 5 second limit on every action, because Chrome 159 draws hidden tabs so slowly that a screenshot takes 3 to 4. Chrome 162 should fix that.
 
-On a new machine, install the extension in each Chrome profile and save its token as a user variable: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` for the default profile, and that name plus the profile folder for others, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`. Playwright reads only the first, so agents copy the other into it before attaching.
+Claude's steps for this are in my `playwright-cli` skill. Codex has one line in `codex/AGENTS.md` instead, and needs it: without it, it types and clicks in my open Chrome windows.
+
+On a new machine:
+
+1. Run `bun add -g @playwright/cli` and copy `~/.claude/skills/playwright-cli` from another PC, since that skill isn't published.
+2. Install the extension in each Chrome profile and save its token as a user variable: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` for the default profile, and that name plus the profile folder for others, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`. Playwright reads only the first, so agents copy the other into it and attach with `--profile-dir-name="Profile 4"`.
 
 ## Computer Use
 
