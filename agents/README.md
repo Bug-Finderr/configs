@@ -51,19 +51,14 @@ Each adds tools to every session, so add one for the job and remove it after.
 
 ## My Chrome
 
-Agents use my own Chrome, with its logins, through `playwright-cli` and the [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm). Claude in Chrome does the same jobs but stays off:
+Agents use my own Chrome, with its logins, through `playwright-cli` and the [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm). Claude in Chrome stays off:
 
-- **Accounts:** it works only while the extension and Claude Code are signed in to the [same claude.ai account](https://code.claude.com/docs/en/chrome). Playwright has no account, so every Claude account and Codex can use one Chrome profile at the same time.
-- **Focus:** its site permission popup opens in front of my work. Playwright asks nothing once its token is set, and `background` in [`playwright/cli.config.json`](playwright/cli.config.json) keeps Chrome behind. A site that opens its own window can still come forward.
+- It needs the extension and Claude Code on the [same claude.ai account](https://code.claude.com/docs/en/chrome). Playwright has no account, so every Claude account and Codex can share one profile at the same time.
+- Its permission popup opens in front of my work. [`playwright/cli.config.json`](playwright/cli.config.json) keeps Playwright in the background, and allows 10 seconds for slow screenshots of hidden tabs.
 
-The file also doubles the 5 second limit on every action, because Chrome 159 draws hidden tabs so slowly that a screenshot takes 3 to 4. Chrome 162 should fix that.
+Claude gets the steps from my edited `playwright-cli` skill, and Codex from one line in `codex/AGENTS.md`. Without that line, Codex types and clicks in my open windows.
 
-Claude's steps for this are in my `playwright-cli` skill. Codex has one line in `codex/AGENTS.md` instead, and needs it: without it, it types and clicks in my open Chrome windows.
-
-On a new machine:
-
-1. Run `bun add -g @playwright/cli`, create `~/.playwright` for the link above, and copy my edited `~/.claude/skills/playwright-cli` from another PC. Playwright's own version lacks the steps for my Chrome.
-2. Install the extension in each Chrome profile and save its token as a user variable: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` for the default profile, and that name plus the profile folder for others, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`. Playwright reads only the first, so agents copy the other into it and attach with `--profile-dir-name="Profile 4"`.
+On a new machine, run `bun add -g @playwright/cli`, create `~/.playwright` and copy `~/.claude/skills/playwright-cli` from another PC. Save each Chrome profile's extension token as a user variable: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` for the default one, with the folder name added for others, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`.
 
 ## Computer Use
 
@@ -74,7 +69,7 @@ claude mcp add-json -s user codex-cua '{"type":"stdio","command":"pwsh.exe","arg
 ```
 
 - The `Elicitation` hook accepts only its "Allow Codex to use <app>?" prompt, so desktop work needs no approval cards. Sign-ins and forms still ask.
-- The `Stop` hook releases the session, and its on-screen glow, when Claude finishes a reply. Claude never needs to reset it between steps.
+- The `Stop` hook releases the session, and its on-screen glow, when Claude finishes a reply.
 - `cua-guard.ts` adds a hint on known Windows errors and very long output.
 
 ## Log pruning
