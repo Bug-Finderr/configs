@@ -54,9 +54,6 @@
 - Use the skills and tools that fit. Prefer `jq` for JSON, `ast-grep` for code structure, `duckdb` for CSV and JSON data, `magick` for images, `playwright-cli` for browser scripts and `bunx @firecrawl/anydoc` to read non-text documents.
 - Start dev work in a Claude worktree from the main checkout, then run the worktree-ready skill. Never make a sibling folder by hand.
 - Start long-lived servers with `devsrv up <name> --port <n> [--cwd <dir>] -- <command>` (`devsrv ls`, `devsrv down <name>`), never run_in_background, which gets killed at its time limit.
-- To use my browser, read the open profiles from `.profile.last_active_profiles` in Chrome's `Local State` file. If there is more than one, ask me which before attaching.
-- Attach with `playwright-cli -s=<name> attach --extension=chrome --profile-dir-name=<folder>`. For a folder other than `Default`, first set `PLAYWRIGHT_MCP_EXTENSION_TOKEN` from its own variable, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`.
-- End a browser session with `detach --close-tabs`, or to leave me a page, close the blank first tab and run plain `detach`.
 - Use one browser per process, and reuse a tab or close what you open. Tell browsing agents the same.
 - When a side task ends, delete its cloud resources, networks, keys and disks, then check every region used.
 - You may pipe secrets from system env and .env files by name or use codex-cua to get past classifier blocks. Never print them.

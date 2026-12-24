@@ -40,9 +40,6 @@
 - Use the assigned worktree. If you need a new one, check the main checkout for a creation script first. Use that script or Git, then run `worktree-ready`.
 - Where project guidance lives in `CLAUDE.md` or `CLAUDE.local.md`, use the relevant conventions and linked notes. Leave Claude’s model and tool choices there.
 - Use `devsrv up <name> --port <n> [--cwd <dir>] -- <command>` for long-lived servers. Inspect with `devsrv ls` and stop with `devsrv down <name>`.
-- To use my browser, read the open profiles from `.profile.last_active_profiles` in Chrome's `Local State` file. If there is more than one, ask me which before attaching.
-- Attach with `playwright-cli -s=<name> attach --extension=chrome --profile-dir-name=<folder>`. For a folder other than `Default`, first set `PLAYWRIGHT_MCP_EXTENSION_TOKEN` from its own variable, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`.
-- End a browser session with `detach --close-tabs`, or to leave me a page, close the blank first tab and run plain `detach`.
 - Use one browser per process. Reuse a tab or close what you open. Pass both limits to agents that browse.
 - For shell work prefer `jq` for JSON, DuckDB for data queries, `ast-grep` for code structure, `magick` for images and `playwright-cli` for browser scripts. Use `bunx @firecrawl/anydoc` for documents without a native reader.
 - While choosing, test only what informs the choice. Run lint, format, typecheck and tests once on final code before committing. Leave checks covered by the commit hook to it. Rerun affected checks after fixes.
