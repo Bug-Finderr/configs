@@ -13,7 +13,7 @@ const HINTS: [RegExp, string][] = [
 ];
 const hints = HINTS.filter(([re]) => re.test(output)).map(([, hint]) => hint);
 
-const verbose = join(tmpdir(), `claude-cua-verbose-${input.session_id}`);
+const verbose = join(tmpdir(), `claude-cua-verbose-${input.session_id}-${input.agent_id ?? "main"}`);
 if (output.length > 15000 && !/emit:\s*false/.test(input.tool_input?.code ?? "") && !existsSync(verbose)) {
   writeFileSync(verbose, "");
   hints.push("Pass { emit: false } to getState, listApps, listWindows and getAXState when you only need the value, then print just the part you need.");
