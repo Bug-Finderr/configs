@@ -62,7 +62,7 @@ Claude's steps for this are in my `playwright-cli` skill. Codex has one line in 
 
 On a new machine:
 
-1. Run `bun add -g @playwright/cli` and copy `~/.claude/skills/playwright-cli` from another PC, since that skill isn't published.
+1. Run `bun add -g @playwright/cli`, create `~/.playwright` for the link above, and copy my edited `~/.claude/skills/playwright-cli` from another PC. Playwright's own version lacks the steps for my Chrome.
 2. Install the extension in each Chrome profile and save its token as a user variable: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` for the default profile, and that name plus the profile folder for others, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`. Playwright reads only the first, so agents copy the other into it and attach with `--profile-dir-name="Profile 4"`.
 
 ## Computer Use
