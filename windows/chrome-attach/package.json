@@ -1,5 +1,0 @@
-{
-  "name": "chrome-attach",
-  "private": true,
-  "bin": { "chrome-attach": "chrome-attach.ts" }
-}
