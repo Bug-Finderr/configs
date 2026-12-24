@@ -74,7 +74,8 @@ claude mcp add-json -s user codex-cua '{"type":"stdio","command":"pwsh.exe","arg
 ```
 
 - The `Elicitation` hook accepts only its "Allow Codex to use <app>?" prompt, so desktop work needs no approval cards. Sign-ins and forms still ask.
-- `cua-guard.ts` stops Claude from finishing until it resets a session it opened, which turns off the on-screen glow. It also adds a hint on known Windows errors and very long output.
+- The `Stop` hook releases the session, and its on-screen glow, when Claude finishes a reply. Claude never needs to reset it between steps.
+- `cua-guard.ts` adds a hint on known Windows errors and very long output.
 
 ## Log pruning
 
