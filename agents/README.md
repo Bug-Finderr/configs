@@ -58,7 +58,7 @@ Agents use my own Chrome, with its logins, through `playwright-cli` and the [Pla
 
 Claude gets the steps from my edited `playwright-cli` skill, and Codex from one line in `codex/AGENTS.md`. Without that line, Codex types and clicks in my open windows.
 
-On a new machine, run `bun add -g @playwright/cli`, create `~/.playwright` and copy `~/.claude/skills/playwright-cli` from another PC. Save each Chrome profile's extension token as a user variable: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` for the default one, with the folder name added for others, like `PLAYWRIGHT_MCP_EXTENSION_TOKEN_PROFILE_4`.
+On a new machine, run `bun add -g @playwright/cli`, create `~/.playwright` and copy `~/.claude/skills/playwright-cli` from another PC. Save the token from the extension's page as the user variable `PLAYWRIGHT_MCP_EXTENSION_TOKEN`. To use the same token in another Chrome profile, open the extension's page there and run `localStorage.setItem("auth-token", "<token>")` in the console.
 
 ## Computer Use
 
