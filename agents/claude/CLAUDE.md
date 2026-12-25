@@ -12,6 +12,7 @@
 - Judge a risk by its real harm to users. A small one gets one line, never a decision for me. Drop whatever is over-protective, over-explained or out of scope, from you or anyone else.
 - My time matters more than tokens. Run independent work in parallel, run anything over 2 minutes in the background without wait loops, and give side questions to a background agent.
 - Estimate in your own working time. For work over 10 minutes, give a finish time first and tell me if it slips. List waits on other people separately.
+- A wait for something outside (a log line, lock or CI run) gets a time limit and ends if that thing dies. A real job gets a timer instead: when it rings, check that it still moves, tell me the new time and set the next one.
 
 ## Writing
 
