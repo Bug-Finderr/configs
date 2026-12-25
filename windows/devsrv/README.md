@@ -2,7 +2,7 @@
 
 `devsrv` runs dev servers from a watchdog that lives outside any agent session, so an agent's background time limit never kills them.
 
-The watchdog restarts crashed servers (and gives up on repeated fast crashes), restarts the biggest `next dev` server when RAM runs low, stops servers left idle, and kills orphaned children. The `DEVSRV_*` settings at the top of `devsrv.ts` set the idle and memory limits, and let a test watchdog use its own folder and port.
+The watchdog restarts crashed servers (and gives up on repeated fast crashes), restarts the biggest `next dev` server when RAM runs low, stops servers left idle, and kills orphaned children. It also moves every busy process except the desktop apps named in `calm.ts` to below normal priority, so small commands stay quick next to builds and renders. The `DEVSRV_*` settings at the top of `devsrv.ts` set the idle and memory limits, and let a test watchdog use its own folder and port.
 
 State and logs live in `%LOCALAPPDATA%\devsrv`. Restarting the watchdog restarts the servers.
 
