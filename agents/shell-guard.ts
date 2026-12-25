@@ -40,7 +40,7 @@ const blanked = text.replace(/'[^']*'/g, fill).replace(/"[^"]*"/g, fill)
 const commandAt = (names: string) =>
   blanked.matchAll(
     new RegExp(
-      String.raw`(^|[|;&(${"`"}\n]|\$\(|(xargs|[^\S\n]-[xX]|--exec(-batch)?)([^\S\n]+-\S+)*)[^\S\n]*(sudo[^\S\n]+)?(?<name>${names})([^\S\n]|$)`,
+      String.raw`(^|[|;&(${"`"}\n]|\$\(|(xargs|[^\S\n]-[xX]|--exec(-batch)?)([^\S\n]+-\S+)*)[^\S\n]*((sudo|do|then|else|!|\w+=[^\s(]*)[^\S\n]+)*(${names})([^\S\n]|$)`,
       powershell ? "gim" : "gm",
     ),
   )
