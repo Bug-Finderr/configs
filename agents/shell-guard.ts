@@ -80,24 +80,13 @@ const writesText = (src: string) =>
 if (pythonScripts.some(writesText))
   block("Python's open() in text mode writes CRLF line endings on Windows: pass newline='' or write the file with your file-editing tool.")
 
-const banned = [...commandAt("find|e?grep|fgrep|sed|du")]
-if (banned.length) {
-  const printsLines = (m: RegExpExecArray) => {
-    const [flag, script] = wordsAt(m.index + m[0].length)
-    return m.groups?.name === "sed" && flag === "-n" && /^(\d+|\$)(,(\d+|\$))?p$/.test(script ?? "")
-  }
-  if (banned.every(printsLines))
-    block("sed -n only prints lines: use your file-reading tool, or head and tail (Get-Content with Select-Object in PowerShell).")
-  block(
-    "use fd instead of find, rg instead of grep, sd instead of sed, dust instead of du. Rewrite the command with those tools.",
-  )
-}
-if (powershell) {
-  if (commandAt("Select-String|sls|findstr").next().value) block("use rg instead of Select-String or findstr.")
+const editsInPlace = (m: RegExpExecArray) => wordsAt(m.index + m[0].length).some((w) => /^(-[a-zA-Z]*i|--in-place)/.test(w))
+if (commandAt("find|e?grep|fgrep|du").next().value || [...commandAt("sed")].some(editsInPlace))
+  block("grep, find, du and sed -i are blocked here: always use rg, fd, dust and sd.")
+if (powershell)
   for (const m of commandAt("Get-ChildItem|gci|dir|ls"))
     if (wordsAt(m.index + m[0].length).some((w) => /^-r(e(c(u(r(se?)?)?)?)?)?$/i.test(w)))
-      block("use fd instead of a recursive Get-ChildItem.")
-}
+      block("a recursive Get-ChildItem is blocked here: always use fd.")
 
 const sdOption =
   /^(-[pFsAhV]*(?<short>[nf](?<shortValue>\S*))?|--(preview|fixed-strings|string-mode|across|help|version|(?<long>max-replacements|flags)(?<longValue>=\S*)?))$/
