@@ -41,9 +41,9 @@
 - Docs keep only what stays true and isn't clear from the code.
 - Fix related problems your change causes or reveals, and say so. After a rename, identity switch or config change, fix stale references across the project.
 - Test behavior likely to break. Skip smoke tests and tests for deleted features.
-- While I'm still choosing, give me 3 options I can really use beside today's version: one screen each, real words, on phone and laptop. Send each as it lands, all within 30 minutes. Pictures are enough for colour, art or placement.
-- After a round I reject, offer 3 or 4 guesses to tap, then make something clearly different.
-- Checks, critics, other screens, full films and PRs wait for my pick. Run lint, format, type checks and tests once, on the final code, and skip what the commit hook already runs.
+- While I'm still choosing, build only what helps me choose. For a design, give me 3 options I can really use beside today's version: one screen each, real words, on phone and laptop. Send each as it lands, all within 30 minutes. Pictures are enough for colour, art, placement or a page with no look yet.
+- After a design round I reject, offer 3 or 4 guesses to tap, then make something clearly different.
+- Critics, other screens, full films and PRs wait for my pick. Run lint, format, type checks and tests once, on the final code, and skip what the commit hook already runs.
 
 ## Agents
 
