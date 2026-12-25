@@ -14,7 +14,7 @@ const k32 = dlopen("kernel32.dll", {
 
 // Everything else drops together: a heavy job left at normal would starve the lowered ones.
 // Shells are here because whatever a lowered process starts is lowered too.
-const KEEP = /^(pwsh|bash|sh|t3|claude|codex|chatgpt|opencode|chrome(?!-headless)|msedge\w*|firefox|nightly|code|zed|windowsterminal|openconsole|yasb|powertoys|wispr|spotify|vlc|telegram|slack|teams|ms-teams|discord|obs64)\b.*\.exe$/;
+const KEEP = /^(pwsh|bash|sh|t3|claude|codex|chatgpt|opencode|chrome(?!-headless)|msedge\w*|firefox|code|zed|windowsterminal|openconsole|yasb|powertoys|microsoft\.cmdpal|raycast|wispr|spotify|vlc|telegram|slack|teams|ms-teams)\b.*\.exe$/;
 const NORMAL = 8;
 const BELOW_NORMAL = 0x4000;
 const SET_AND_QUERY = 0x0200 | 0x1000;
