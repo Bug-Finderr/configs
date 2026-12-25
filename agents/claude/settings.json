@@ -4,7 +4,8 @@
     "NODE_OPTIONS": "--no-experimental-webstorage",
     "PYTHONUTF8": "1",
     "PYTHONIOENCODING": "utf-8",
-    "BASH_MAX_TIMEOUT_MS": "120000",
+    "BASH_DEFAULT_TIMEOUT_MS": "600000",
+    "CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS": "120000",
     "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "10"
   },
   "attribution": {
