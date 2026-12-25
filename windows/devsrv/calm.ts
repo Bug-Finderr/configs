@@ -13,7 +13,8 @@ const k32 = dlopen("kernel32.dll", {
 }).symbols;
 
 // Everything else drops together: a heavy job left at normal would starve the lowered ones.
-const KEEP = /^(t3|claude|codex|chatgpt|opencode|chrome(?!-headless)|msedge\w*|firefox|nightly|code|zed|windowsterminal|openconsole|yasb|powertoys|wispr|spotify|vlc|telegram|slack|teams|ms-teams|discord|obs)\b.*\.exe$/;
+// Shells are here because whatever a lowered process starts is lowered too.
+const KEEP = /^(pwsh|bash|sh|t3|claude|codex|chatgpt|opencode|chrome(?!-headless)|msedge\w*|firefox|nightly|code|zed|windowsterminal|openconsole|yasb|powertoys|wispr|spotify|vlc|telegram|slack|teams|ms-teams|discord|obs64)\b.*\.exe$/;
 const NORMAL = 8;
 const BELOW_NORMAL = 0x4000;
 const SET_AND_QUERY = 0x0200 | 0x1000;
@@ -28,13 +29,13 @@ const utf16 = new TextDecoder("utf-16le");
 const used = new Map<number, number>();
 let last = performance.now();
 
-function others() {
-  const pids = new Map<number, number>();
+function candidates() {
+  const pids = new Set<number>();
   const snapshot = k32.CreateToolhelp32Snapshot(2, 0);
   view.setUint32(0, entry.length, true);
   for (let ok = k32.Process32FirstW(snapshot, ptr(entry)); ok; ok = k32.Process32NextW(snapshot, ptr(entry))) {
     const name = utf16.decode(entry.subarray(44, 564)).split("\0", 1)[0].toLowerCase();
-    if (!KEEP.test(name)) pids.set(view.getUint32(8, true), view.getInt32(36, true));
+    if (view.getInt32(36, true) === NORMAL && !KEEP.test(name)) pids.add(view.getUint32(8, true));
   }
   k32.CloseHandle(snapshot);
   return pids;
@@ -49,10 +50,9 @@ export function calm() {
   const now = performance.now();
   const halfCore = (now - last) / 2000;
   last = now;
-  const running = others();
+  const running = candidates();
   for (const pid of used.keys()) if (!running.has(pid)) used.delete(pid);
-  for (const [pid, priority] of running) {
-    if (priority !== NORMAL || pid === process.pid) continue;
+  for (const pid of running) {
     const handle = k32.OpenProcess(SET_AND_QUERY, 0, pid);
     if (!handle) continue;
     if (k32.GetProcessTimes(handle, ptr(made), ptr(ended), ptr(kernel), ptr(user))) {
