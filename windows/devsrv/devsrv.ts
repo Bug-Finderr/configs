@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { freemem, uptime } from "node:os";
+import { constants, freemem, setPriority, uptime } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
+import { calm } from "./calm";
 
 type Proc = { pid: number; ppid: number; name: string; rss: number; created: number; cmd: string | null };
 type Ident = { pid: number; created: number };
@@ -295,6 +296,8 @@ function daemon() {
   log(`daemon ${process.pid} watching ${Object.keys(servers).length} servers, state in ${HOME}`);
   const loop = () => serial(tick).catch(() => {}).finally(() => setTimeout(loop, TICK_MS));
   loop();
+  setPriority(constants.priority.PRIORITY_ABOVE_NORMAL); // on a full processor, calm() would starve too
+  setInterval(calm, 1000);
 }
 
 const call = (path: string, body?: object) =>
