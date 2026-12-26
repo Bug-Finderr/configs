@@ -3,7 +3,6 @@
   "env": {
     "NODE_OPTIONS": "--no-experimental-webstorage",
     "PYTHONUTF8": "1",
-    "ENABLE_STOP_REVIEW": "0",
     "PYTHONIOENCODING": "utf-8",
     "BASH_DEFAULT_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS": "120000",
@@ -171,7 +170,6 @@
   },
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": true,
     "cc-plugin-you-should-know@builtin": true,
     "context7@anthropic-plugin-directory": true,
     "modern-web-guidance@googlechrome": true,
@@ -186,6 +184,7 @@
     }
   },
   "feedbackDrafts": "off",
+  "clawdFileProgressEnabled": false,
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
@@ -202,11 +201,9 @@
     "keybindings-help": "user-invocable-only",
     "loop": "user-invocable-only",
     "run": "user-invocable-only",
-    "schedule": "user-invocable-only",
     "security-review": "user-invocable-only",
     "simplify": "user-invocable-only",
     "anthropic-skills:built-in-browser": "user-invocable-only",
-    "anthropic-skills:chrome-browser": "user-invocable-only",
     "anthropic-skills:computer-use": "user-invocable-only",
     "anthropic-skills:deep-research": "user-invocable-only",
     "anthropic-skills:import-memory": "user-invocable-only",
@@ -224,6 +221,7 @@
     }
   },
   "autoUpdatesChannel": "latest",
+  "timeFormat": "24-hour",
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
