@@ -212,7 +212,6 @@
     "anthropic-skills:chrome-browser": "name-only",
     "anthropic-skills:computer-use": "name-only",
     "anthropic-skills:deep-research": "name-only",
-    "anthropic-skills:docs": "name-only",
     "anthropic-skills:docx": "name-only",
     "anthropic-skills:google-workspace": "name-only",
     "anthropic-skills:import-memory": "name-only",

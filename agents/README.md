@@ -40,7 +40,7 @@ goals = true
 
 `deniedMcpServers` hides claude.ai connectors from Claude Code in every project, by their `claude.ai <Name>` server name. On a Team plan, connectors the organisation adds can't be removed per member, so this is where unused ones go.
 
-`skillOverrides` lists the built-in and account skills by name only, so each session starts smaller. Leave a skill out when its name doesn't say what it covers, or Claude won't pick it.
+`skillOverrides` lists the built-in and account skills by name only, so each session starts smaller. Leave a skill out when its name doesn't say what it covers, or Claude may miss it.
 
 My own skills are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills), which has install steps for other machines and agents.
 
