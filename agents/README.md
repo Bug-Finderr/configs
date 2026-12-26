@@ -40,7 +40,7 @@ goals = true
 
 `deniedMcpServers` hides claude.ai connectors from Claude Code in every project, by their `claude.ai <Name>` server name. On a Team plan, connectors the organisation adds can't be removed per member, so this is where unused ones go.
 
-`skillOverrides` hides built-in and account skills I don't use from Claude, and each still runs as `/name`. `ENABLE_STOP_REVIEW` turns off the security-guidance plugin's check after every reply. Its commit and push checks stay on.
+`skillOverrides` hides built-in and account skills I don't use from Claude, and each still runs as `/name`. `ENABLE_STOP_REVIEW` turns off the security-guidance plugin's check after every reply. It still checks commits and pushes that Claude makes, not ones you make yourself.
 
 My own skills are published at [Bug-Finderr/skills](https://github.com/Bug-Finderr/skills), which has install steps for other machines and agents.
 
