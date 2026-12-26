@@ -170,7 +170,6 @@
   },
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": true,
     "cc-plugin-you-should-know@builtin": true,
     "context7@anthropic-plugin-directory": true,
     "modern-web-guidance@googlechrome": true,
@@ -185,6 +184,7 @@
     }
   },
   "feedbackDrafts": "off",
+  "clawdFileProgressEnabled": false,
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
@@ -193,6 +193,26 @@
     }
   },
   "ultracode": true,
+  "skillOverrides": {
+    "claude-approvals": "user-invocable-only",
+    "eval-builder": "user-invocable-only",
+    "fewer-permission-prompts": "user-invocable-only",
+    "init": "user-invocable-only",
+    "keybindings-help": "user-invocable-only",
+    "loop": "user-invocable-only",
+    "run": "user-invocable-only",
+    "security-review": "user-invocable-only",
+    "simplify": "user-invocable-only",
+    "anthropic-skills:built-in-browser": "user-invocable-only",
+    "anthropic-skills:computer-use": "user-invocable-only",
+    "anthropic-skills:deep-research": "user-invocable-only",
+    "anthropic-skills:import-memory": "user-invocable-only",
+    "anthropic-skills:morning": "user-invocable-only",
+    "anthropic-skills:pdf": "user-invocable-only",
+    "anthropic-skills:pptx": "user-invocable-only",
+    "anthropic-skills:skill-creator": "user-invocable-only",
+    "anthropic-skills:xlsx": "user-invocable-only"
+  },
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
       "options": {
@@ -201,6 +221,7 @@
     }
   },
   "autoUpdatesChannel": "latest",
+  "timeFormat": "24-hour",
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
