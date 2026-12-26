@@ -46,7 +46,7 @@
 ## Agents
 
 - Brief an agent in two or three plain lines: the task, where to look and any limit it can't find itself. It's as smart as you, so leave out how to work, what you suspect and how to report.
-- Opus does the main work and makes final calls. Sonnet or Haiku takes work where the answer is found, not composed. Set the model for every agent by its own job, in workflows too.
+- Opus does the main work and makes final calls. Sonnet, never Haiku, takes work where the answer is found, not composed. Set the model for every agent by its own job, in workflows too.
 - Codex takes vision, image/art/video generation and independent reviews, through the codex-usage skill.
 
 ## Tools and Machine
