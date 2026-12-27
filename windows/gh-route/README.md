@@ -20,14 +20,12 @@ Rebuild and recopy after changing the work root or account names in `src/main.rs
 
 ## T3 Code
 
-T3 Code (0.1.18 or later) skips the shim: it reads each account's token with `gh auth token` and calls GitHub itself, so it needs its own rule. In Settings → Source control & issues → GitHub, keep `personal-account` as the default account and add an override that gives the work org `work-account`.
+T3 Code doesn't use the shim. In Settings → Source control & issues → GitHub, set the default account to `personal-account` and add an override for the work org with `work-account`.
 
-**Add override** lists only owners of projects whose folder is a repo. If the work org is missing, add it to `~/.t3/userdata/settings.json`; T3 picks it up without a restart:
+If the org isn't in the **Add override** list, add it to `~/.t3/userdata/settings.json`:
 
 ```json
 "sourceControlHosts": { "github": { "hosts": { "github.com": {
-  "enabled": true, "account": "personal-account", "owners": { "work-org": "work-account" }
+  "account": "personal-account", "owners": { "work-org": "work-account" }
 } } } }
 ```
-
-T3 also gives agents working in a repo that account's `GH_TOKEN`, so their `gh` goes past the shim. T3's own terminal doesn't get it and still relies on the shim.
