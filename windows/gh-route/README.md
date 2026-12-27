@@ -20,10 +20,14 @@ Rebuild and recopy after changing the work root or account names in `src/main.rs
 
 ## T3 Code
 
-T3 Code skips the shim: it reads one token per host with `gh auth token --hostname github.com` from its own folder, so every repo uses its gh login, `personal-account`. A GitHub App adds the work side. T3 uses the app's sign-in on repos where the app is installed and falls back to the gh login everywhere else.
+T3 Code (0.1.18 or later) skips the shim: it reads each account's token with `gh auth token` and calls GitHub itself, so it needs its own rule. In Settings → Source control & issues → GitHub, keep `personal-account` as the default account and add an override that gives the work org `work-account`.
 
-- `work-account` owns a public GitHub App with Device Flow on, no webhook, and read/write access to contents, pull requests, issues and actions, plus read access to checks and statuses. It is installed only on the work org, which needs an org owner to approve. Read its client ID with `gh api apps/<app-slug> --jq .client_id`.
-- The User variable `T3CODE_FEATURE_FLAGS=github_app_client_id=<client id>` turns on T3's app sign-in. T3 reads it only at start, so quit and reopen the app.
-- In T3, Settings → Source control & issues → GitHub: leave the gh login as `personal-account`, then sign in under "T3 Code for GitHub" and approve the code as `work-account`.
-- Keep the app off personal accounts: T3 sends repos the app covers to the app alone, and `work-account` can't see personal repos.
-- The flag is internal to T3 and may change in an update. Drop it once T3 can pick a GitHub account per owner or repo.
+**Add override** lists only owners of projects whose folder is a repo. If the work org is missing, add it to `~/.t3/userdata/settings.json`; T3 picks it up without a restart:
+
+```json
+"sourceControlHosts": { "github": { "hosts": { "github.com": {
+  "enabled": true, "account": "personal-account", "owners": { "work-org": "work-account" }
+} } } }
+```
+
+T3 also gives agents working in a repo that account's `GH_TOKEN`, so their `gh` goes past the shim. T3's own terminal doesn't get it and still relies on the shim.
