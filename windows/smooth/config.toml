@@ -1,0 +1,33 @@
+[general]
+name = "Brother"
+size = 86.0
+welcomed = true
+
+[look]
+animations = "on"
+style = "calm"
+speed = "snappy"
+
+[bar]
+edge = "top"
+left = ["desktops", "ai", "apps"]
+order = ["pill"]
+right = ["network", "cpu", "memory", "wallpaper", "tray", "status"]
+distance = 4.0
+magnify = false
+meters = "compact"
+tray_arrow = true
+
+[status]
+keyboard = "never"
+
+[pill]
+at_rest = "date"
+
+[alerts]
+agents = "all"
+
+[ai]
+number = "week"
+count = "used"
+detail = "marks"

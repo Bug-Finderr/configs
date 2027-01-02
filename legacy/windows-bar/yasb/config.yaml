@@ -49,7 +49,7 @@ widgets:
         border_color: "system"
       callbacks:
         on_middle: "toggle_mute"
-        on_right: 'exec pwsh.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\Files\Dev\configs\windows\yasb\cycle-audio-output.ps1'
+        on_right: 'exec pwsh.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\Files\Dev\configs\legacy\windows-bar\yasb\cycle-audio-output.ps1'
   power_menu:
     type: yasb.power_menu.PowerMenuWidget
     options:
@@ -167,7 +167,7 @@ widgets:
         blur: false
       callbacks:
         on_left: "toggle_brightness_menu"
-        on_middle: 'exec pwsh.exe -NoProfile -STA -WindowStyle Hidden -File D:\Files\Dev\configs\windows\yasb\right-pill-panel.ps1'
+        on_middle: 'exec pwsh.exe -NoProfile -STA -WindowStyle Hidden -File D:\Files\Dev\configs\legacy\windows-bar\yasb\right-pill-panel.ps1'
   systray:
     type: "yasb.systray.SystrayWidget"
     options:
@@ -186,7 +186,7 @@ widgets:
       image_path:
         - "C:\\Users\\Sudharsan\\Pictures\\Wallpapers"
       run_after:
-        - 'pwsh.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\Files\Dev\configs\windows\yasb\wallpaper-accent.ps1 -ImagePath {image} -SyncDesktops'
+        - 'pwsh.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\Files\Dev\configs\legacy\windows-bar\yasb\wallpaper-accent.ps1 -ImagePath {image} -SyncDesktops'
       engine:
         enabled: true
       gallery:
@@ -195,7 +195,7 @@ widgets:
         orientation: "portrait"
         image_corner_radius: 8
       callbacks:
-        on_middle: 'exec pwsh.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\Files\Dev\configs\windows\yasb\theme-panel.ps1'
+        on_middle: 'exec pwsh.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\Files\Dev\configs\legacy\windows-bar\yasb\theme-panel.ps1'
   system_status:
     type: "yasb.grouper.GrouperWidget"
     options:
