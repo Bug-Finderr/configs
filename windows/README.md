@@ -36,9 +36,7 @@ Register-ScheduledTask -TaskName 'Prune agent logs' `
 - [Argus](https://github.com/Ray-lea/Argus): task manager with history and temperatures
 - [Sonora](https://github.com/sonorahq/sonora): light Spotify player, needs Premium
 - [Free Download Manager](https://freedownloadmanager.org): download accelerator with torrent support
-- [VLC](https://www.videolan.org/vlc/): video player
 - [Wispr Flow](https://wisprflow.ai): voice typing in any app
-- [PowerToys](https://github.com/microsoft/PowerToys): Microsoft's extra tools for Windows
 - [WinUtil](https://github.com/ChrisTitusTech/winutil): Windows tweaks, fixes and app installs in one window
 - [Revo Uninstaller](https://www.revouninstaller.com): removes what an app's own uninstaller leaves
 - [gsudo](https://github.com/gerardog/gsudo): `sudo` for Windows
