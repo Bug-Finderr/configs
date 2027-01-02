@@ -342,10 +342,27 @@ index f3a807068751ebaf3607cc6add108d6574089ff8..a4524c7b9b286b9d8ea5659ba08f3ea4
              return;
          }
 diff --git a/crates/shell/src/app.rs b/crates/shell/src/app.rs
-index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2c87077d4f874b895b5b488784a92b9b44c8dffd 100644
+index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5b116e867 100644
 --- a/crates/shell/src/app.rs
 +++ b/crates/shell/src/app.rs
-@@ -1123,7 +1123,11 @@ impl App {
+@@ -360,6 +360,8 @@ pub struct App {
+     pub keyboard: Option<isize>,
+     /// Parts of a wheel step not used yet.
+     pub turned: i32,
++    /// When our own slider last set the brightness.
++    pub lit: Option<Instant>,
+     /// The wheel where a whole swipe is one step.
+     pub steps: smooth_core::wheel::Steps,
+     /// The window the wheel went to last, and when.
+@@ -578,6 +580,7 @@ impl App {
+             keyboard: None,
+             key_used: false,
+             turned: 0,
++            lit: None,
+             steps: Default::default(),
+             flipped: None,
+             grab: crate::input::Grab::None,
+@@ -1123,7 +1126,11 @@ impl App {
                      self.close(false);
                  }
              }
@@ -358,6 +375,97 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2c87077d4f874b895b5b488784a92b9b
              Tick::Tip => self.show_tip(),
              Tick::Peek => self.peek_now(),
              Tick::Line => self.dirty |= topic::MEDIA,
+@@ -1419,8 +1426,7 @@ impl App {
+             Ev::Brightness(v) => {
+                 let was = self.st.bright.replace(v);
+                 smooth_platform::indicator::told(v, was.is_some_and(|b| b != v));
+-                // The slider in the panel follows.
+-                if matches!(self.panel(), Some(What::Quick(_))) && !matches!(&self.grab, crate::input::Grab::Slide(Slide::Brightness(_), ..)) {
++                if !self.lights() {
+                     let _ = self.to.light.send(power::Cmd::Refresh);
+                 }
+                 if was.is_none() {
+@@ -1809,8 +1815,8 @@ impl App {
+                 }
+             }
+             Msg::Screens(v) => {
+-                if !matches!(&self.grab, crate::input::Grab::Slide(Slide::Brightness(_), ..)) {
+-                    st.screens = v;
++                if !self.lights() {
++                    self.st.screens = v;
+                     self.dirty |= topic::SOUND;
+                 }
+             }
+@@ -2422,6 +2428,10 @@ impl App {
+             self.dirty |= topic::PILL;
+         }
+     }
++    /// Whether our own slider is setting the brightness. What Windows reads back then is already old.
++    fn lights(&self) -> bool {
++        self.lit.is_some_and(|t| t.elapsed() < Duration::from_millis(500))
++    }
+     /// Whether the pill shows the brightness, and not Windows. That needs a bar that can be seen: on the lock screen there is none.
+     fn tells_brightness(&self) -> bool {
+         self.st.cfg.pill.brightness && self.st.bright.is_some() && self.visible && !self.game && !self.run.trial && !self.screens.is_empty()
+diff --git a/crates/shell/src/input.rs b/crates/shell/src/input.rs
+index 02fab312d778c712159ff1606f85f9f99732ee84..0eaa88bf48f91f7a56d801ed93cc2e082ffed288 100644
+--- a/crates/shell/src/input.rs
++++ b/crates/shell/src/input.rs
+@@ -12,7 +12,7 @@ use crate::uia::Ask;
+ use crate::views::topic;
+ use crate::win::{self, Button, Ev, Touch};
+ use smooth_compose::reading::starts_rtl;
+-use smooth_core::config::{Bar, General, Island, Scrolling, TrayDrop, Wheel};
++use smooth_core::config::{Bar, General, Island, Scrolling, TrayDrop, Wheel, Zone};
+ use smooth_core::edit::{Move, TextBox};
+ use smooth_core::finger::{self, Finger, Lift, Step, Under};
+ use smooth_core::i18n::{plural, tr};
+@@ -937,6 +937,7 @@ impl App {
+                 self.dirty |= topic::SOUND;
+             }
+             Slide::Brightness(m) => {
++                self.lit = Some(Instant::now());
+                 let all = self.st.cfg.quick.all_screens;
+                 for x in self.st.screens.iter_mut().filter(|x| all || x.monitor == *m) {
+                     x.level = v;
+@@ -1143,7 +1144,8 @@ impl App {
+             let steps = self.steps.turn(turn.delta, turn.fine, Instant::now());
+             return self.next_desk(-steps as isize);
+         }
+-        if matches!(island, Some(Island::Pill | Island::Status)) {
++        let loud = matches!(island, Some(Island::Pill | Island::Status));
++        if loud || island.is_some_and(|i| self.st.cfg.bar.zone(i) == Some(Zone::Left)) {
+             // Fine wheels send many small steps.
+             self.turned += turn.delta;
+             if keyboard {
+@@ -1157,7 +1159,11 @@ impl App {
+             let steps = self.turned / 60;
+             if steps != 0 {
+                 self.turned -= steps * 60;
+-                self.volume(steps);
++                if loud {
++                    self.volume(steps);
++                } else {
++                    self.light(self.screens[n].m.id, steps);
++                }
+             }
+             return;
+         }
+@@ -1245,6 +1251,14 @@ impl App {
+         }
+         self.volume_shown();
+     }
++    /// Brighter or darker, and show how much.
++    fn light(&mut self, monitor: isize, steps: i32) {
++        let s = Slide::Brightness(monitor);
++        let Some(v) = self.stands(&s) else { return };
++        let v = (v + steps as f32 / 100.0).clamp(0.0, 1.0);
++        self.slide_to(&s, v);
++        self.brightness_shown((v * 100.0).round() as u8);
++    }
+     pub fn volume_shown(&mut self) {
+         self.st.hush();
+         self.st.volume_until = Some(Instant::now() + LEVEL);
 diff --git a/crates/shell/src/overlay.rs b/crates/shell/src/overlay.rs
 index bb24ba107d3d90c74ff332d98df02154a02cd691..ec05e437263960bdb5958d201d85187d308412f3 100644
 --- a/crates/shell/src/overlay.rs

@@ -4,6 +4,7 @@
 
 - The middle pill is as tall as the others.
 - Islands stay still when the pointer is on them.
+- The wheel over the left islands, except the desktops, changes the brightness. Its slider no longer jumps back while the wheel turns.
 - Lyrics in Hindi and Punjabi script are shown in Latin letters.
 - The apps island can be taken off the bar.
 - It can start before Explorer.
