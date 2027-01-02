@@ -8,7 +8,7 @@
 - The apps island can be taken off the bar.
 - It can start before Explorer.
 
-[`build.ps1`](build.ps1) builds a release with the patch, and the update button in Smooth runs it too. It needs Git, Rust and PowerShell 7.
+[`build.ps1`](build.ps1) builds it with Git, Rust and PowerShell 7. Smooth's update button runs the same script for the new version and keeps the old one if the patch no longer fits.
 
 ## Install
 

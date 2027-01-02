@@ -1,5 +1,5 @@
 diff --git a/crates/core/src/config.rs b/crates/core/src/config.rs
-index 27b4822..a702ae5 100644
+index 27b482207288a55dcfa67d14ce64a605968653d3..a702ae54649f52e8c666249f6efcc000dff1f805 100644
 --- a/crates/core/src/config.rs
 +++ b/crates/core/src/config.rs
 @@ -749,7 +749,7 @@ impl Bar {
@@ -12,7 +12,7 @@ index 27b4822..a702ae5 100644
                  self.order.insert(at.min(self.order.len()), must);
              }
 diff --git a/crates/core/src/lib.rs b/crates/core/src/lib.rs
-index 257ccfe..194e640 100644
+index 257ccfed718976b0797123372dd88d3d3c18ef9e..194e64098f62f72d09d33f54c6b0f0030162c8e1 100644
 --- a/crates/core/src/lib.rs
 +++ b/crates/core/src/lib.rs
 @@ -33,6 +33,7 @@ pub mod qr;
@@ -24,7 +24,7 @@ index 257ccfe..194e640 100644
  pub mod secrets;
  pub mod start;
 diff --git a/crates/core/src/lyrics.rs b/crates/core/src/lyrics.rs
-index d08aadb..b39dbac 100644
+index d08aadb557b1ba9d847859eaefef551d1e51686e..b39dbac7f1e5289a9007996d6b5a98af9fbe2d96 100644
 --- a/crates/core/src/lyrics.rs
 +++ b/crates/core/src/lyrics.rs
 @@ -1,4 +1,5 @@
@@ -55,18 +55,15 @@ index d08aadb..b39dbac 100644
  pub fn line_at(lines: &[Line], t: f64) -> Option<usize> {
 diff --git a/crates/core/src/roman.rs b/crates/core/src/roman.rs
 new file mode 100644
-index 0000000..cf0fb1d
+index 0000000000000000000000000000000000000000..2dbbe33568855fd2b9d9c84466ab24c9a357d086
 --- /dev/null
 +++ b/crates/core/src/roman.rs
-@@ -0,0 +1,271 @@
+@@ -0,0 +1,268 @@
 +//! Hindi and Punjabi words the way people type them in Latin letters: `रंगों सा ये जहाँ` is `rangon sa ye jahan`.
 +
 +/// Spellings that everybody uses and no rule gives, by their `key`.
 +const USUAL: &[(&str, &str)] = &[
-+    ("में", "mein"),
-+    ("मैं", "main"),
 +    ("नहीं", "nahi"),
-+    ("यह", "yeh"),
 +    ("वह", "woh"),
 +    ("वो", "woh"),
 +    ("क्यों", "kyun"),
@@ -160,7 +157,7 @@ index 0000000..cf0fb1d
 +        (0x32, _) | (0x33, _) => "l",
 +        (0x34, _) => "zh",
 +        (0x35, _) => "v",
-+        (0x36, _) | (0x37, _) => "sh",
++        (0x36, _) | (0x37, _) | (0x38, true) => "sh",
 +        (0x38, _) => "s",
 +        (0x39, _) => "h",
 +        _ => return None,
@@ -319,9 +316,9 @@ index 0000000..cf0fb1d
 +            ("तुम्हें दिल की बातें, तेरी आँखें", "Tumhein dil ki baatein, teri aankhein"),
 +            ("अच्छा सच्चा प्यार समझना", "Accha saccha pyaar samajhna"),
 +            ("मुसाफिर फिर ज़िंदगी है।", "Musafir phir zindagi hai."),
-+            ("ਰੱਬ ਤੇਰੀਆਂ ਅੱਖੀਆਂ", "Rabb teriyan akkhiyan"),
++            ("ਰੱਬ ਤੇਰੀਆਂ ਅੱਖੀਆਂ ਸ\u{a3c}ਾਮ", "Rabb teriyan akkhiyan shaam"),
 +            ("यूँ यूं माँ मां नज\u{93c}र न\u{95b}र नजर", "Yun yun maa maa nazar nazar nazar"),
-+            ("Oh, मैं x2 २", "Oh, main x2 2"),
++            ("Oh, मैं यह में x2 २", "Oh, main yeh mein x2 2"),
 +        ] {
 +            assert_eq!(latin(line), want);
 +        }
@@ -331,7 +328,7 @@ index 0000000..cf0fb1d
 +    }
 +}
 diff --git a/crates/platform/src/taskbar.rs b/crates/platform/src/taskbar.rs
-index f3a8070..a4524c7 100644
+index f3a807068751ebaf3607cc6add108d6574089ff8..a4524c7b9b286b9d8ea5659ba08f3ea4938aef72 100644
 --- a/crates/platform/src/taskbar.rs
 +++ b/crates/platform/src/taskbar.rs
 @@ -266,7 +266,8 @@ pub fn hidden() -> bool {
@@ -345,7 +342,7 @@ index f3a8070..a4524c7 100644
              return;
          }
 diff --git a/crates/shell/src/app.rs b/crates/shell/src/app.rs
-index 47b98d2..2c87077 100644
+index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2c87077d4f874b895b5b488784a92b9b44c8dffd 100644
 --- a/crates/shell/src/app.rs
 +++ b/crates/shell/src/app.rs
 @@ -1123,7 +1123,11 @@ impl App {
@@ -362,7 +359,7 @@ index 47b98d2..2c87077 100644
              Tick::Peek => self.peek_now(),
              Tick::Line => self.dirty |= topic::MEDIA,
 diff --git a/crates/shell/src/overlay.rs b/crates/shell/src/overlay.rs
-index bb24ba1..ec05e43 100644
+index bb24ba107d3d90c74ff332d98df02154a02cd691..ec05e437263960bdb5958d201d85187d308412f3 100644
 --- a/crates/shell/src/overlay.rs
 +++ b/crates/shell/src/overlay.rs
 @@ -1341,7 +1341,7 @@ impl Overlay {
@@ -375,7 +372,7 @@ index bb24ba1..ec05e43 100644
      }
      /// Would something of this size show here, with the pointer there on the desktop?
 diff --git a/crates/shell/src/update.rs b/crates/shell/src/update.rs
-index fb0a776..b578141 100644
+index fb0a7767f46c67a79a0191ed23cac0b87209f01f..b5781410f05f4e657e058379941c5621a51f6605 100644
 --- a/crates/shell/src/update.rs
 +++ b/crates/shell/src/update.rs
 @@ -61,10 +61,22 @@ pub fn look(link: &Link) {
@@ -403,7 +400,7 @@ index fb0a776..b578141 100644
      let mut told = 0;
      let part = |n: usize| {
 diff --git a/crates/shell/src/views/bar.rs b/crates/shell/src/views/bar.rs
-index 29cd6c5..48bef37 100644
+index 29cd6c5c174191bcf6d8e1d8fd2847a424571e6b..12212d35b72ffc26d51bf85c1ef0f3d585a218ef 100644
 --- a/crates/shell/src/views/bar.rs
 +++ b/crates/shell/src/views/bar.rs
 @@ -18,13 +18,13 @@ use smooth_platform::stats::{Disk, Gpu};
@@ -482,12 +479,3 @@ index 29cd6c5..48bef37 100644
              });
              f.gap(20.0);
          }
-@@ -1580,7 +1580,7 @@ fn brief(f: &mut Flow, st: &State, what: Pill) {
-             let Some(t) = &st.track else { return };
-             f.gap(8.0);
-             f.add(30.0, |ui, r| {
--                let r = r.center(30.0, 30.0);
-+                let r = r.center(28.0, 28.0);
-                 match &st.cover {
-                     Some(k) => ui.p.image(&k.1, r, 9.0, 1.0),
-                     None => ui.picture(&IconRef::App(t.app.clone()), r),
