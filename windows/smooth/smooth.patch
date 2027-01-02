@@ -327,6 +327,27 @@ index 0000000000000000000000000000000000000000..2dbbe33568855fd2b9d9c84466ab24c9
 +        }
 +    }
 +}
+diff --git a/crates/platform/src/keys.rs b/crates/platform/src/keys.rs
+index 4f5f90e14b69ac507baddc8c8c49c1a0b478b63d..a4bde694318605a38195253694f1c594841914f9 100644
+--- a/crates/platform/src/keys.rs
++++ b/crates/platform/src/keys.rs
+@@ -20,6 +20,8 @@ pub enum Key {
+     System,
+     /// Win+N: the notifications in the home panel.
+     Notifications,
++    /// Win+Shift+N: night light.
++    Night,
+     Tray,
+     Search,
+     /// Win+V: what was copied.
+@@ -381,6 +383,7 @@ impl Machine {
+                     0x42 if !self.shift => Some(Key::Tray),
+                     0x58 if !self.shift => Some(Key::System),
+                     0x4E if on.notes && !self.shift => Some(Key::Notifications),
++                    0x4E if self.shift => Some(Key::Night),
+                     // Win+Shift+S is a screenshot and stays with Windows.
+                     0x53 | 0x51 if on.search && !self.shift => Some(Key::Search),
+                     _ => None,
 diff --git a/crates/platform/src/taskbar.rs b/crates/platform/src/taskbar.rs
 index f3a807068751ebaf3607cc6add108d6574089ff8..a4524c7b9b286b9d8ea5659ba08f3ea4938aef72 100644
 --- a/crates/platform/src/taskbar.rs
@@ -341,11 +362,59 @@ index f3a807068751ebaf3607cc6add108d6574089ff8..a4524c7b9b286b9d8ea5659ba08f3ea4
          if state.is_some_and(|s| smooth_core::store::write_atomic(&note(), s.to_string().as_bytes()).is_err()) {
              return;
          }
+diff --git a/crates/platform/src/wallpaper.rs b/crates/platform/src/wallpaper.rs
+index 26e05c8d7111262e995e3cac3bca211eab082367..043e04d622d6f473f43c113633a4b5305d341901 100644
+--- a/crates/platform/src/wallpaper.rs
++++ b/crates/platform/src/wallpaper.rs
+@@ -31,6 +31,11 @@ pub enum Picture {
+     Colour(u8, u8, u8),
+ }
+ pub fn current(x: i32, y: i32) -> Picture {
++    // Live wallpapers leave a copy of a frame here, and so does Windows itself.
++    let copy = || {
++        let p = std::path::Path::new(&std::env::var_os("APPDATA")?).join(r"Microsoft\Windows\Themes\TranscodedWallpaper");
++        p.is_file().then(|| Picture::File(p.to_string_lossy().into_owned()))
++    };
+     let read = || -> Result<Picture> {
+         unsafe {
+             let d = desktop()?;
+@@ -41,18 +46,15 @@ pub fn current(x: i32, y: i32) -> Picture {
+             if !path.is_empty() && std::path::Path::new(&path).is_file() {
+                 return Ok(Picture::File(path));
+             }
+-            // Live wallpapers leave a copy of a frame here, and so does Windows itself.
+-            if let Some(a) = std::env::var_os("APPDATA") {
+-                let p = std::path::Path::new(&a).join(r"Microsoft\Windows\Themes\TranscodedWallpaper");
+-                if !path.is_empty() && p.is_file() {
+-                    return Ok(Picture::File(p.to_string_lossy().into_owned()));
+-                }
++            if let Some(p) = copy().filter(|_| !path.is_empty()) {
++                return Ok(p);
+             }
+             let c = d.GetBackgroundColor()?.0;
+             Ok(Picture::Colour(c as u8, (c >> 8) as u8, (c >> 16) as u8))
+         }
+     };
+-    read().unwrap_or(Picture::Colour(20, 22, 30))
++    // Until Explorer is there nobody else can tell.
++    read().ok().or_else(copy).unwrap_or(Picture::Colour(20, 22, 30))
+ }
+ 
+ /// The desktop at `w`×`h`, cropped the way Windows fills the screen.
 diff --git a/crates/shell/src/app.rs b/crates/shell/src/app.rs
-index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5b116e867 100644
+index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..6c41001e9bf05fd15e4e9670665717cbeed77411 100644
 --- a/crates/shell/src/app.rs
 +++ b/crates/shell/src/app.rs
-@@ -360,6 +360,8 @@ pub struct App {
+@@ -211,6 +211,8 @@ const OWN: &str = "events.json";
+ const STASH: &str = "stash.json";
+ const SCREEN: &str = "screen.json";
+ const HABITS: &str = "habits.json";
++/// The colour from the wallpaper, for the next start.
++const ACCENT: &str = "accent.txt";
+ 
+ /// Where the agents of a program come from.
+ #[derive(Default)]
+@@ -360,6 +362,8 @@ pub struct App {
      pub keyboard: Option<isize>,
      /// Parts of a wheel step not used yet.
      pub turned: i32,
@@ -354,7 +423,15 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5
      /// The wheel where a whole swipe is one step.
      pub steps: smooth_core::wheel::Steps,
      /// The window the wheel went to last, and when.
-@@ -578,6 +580,7 @@ impl App {
+@@ -505,6 +509,7 @@ impl App {
+         let gfx = patiently(Gfx::new)?;
+         gfx.shared.set_family(&cfg.look.font);
+         let mut st = State::new(cfg, look);
++        st.accent = std::fs::read_to_string(file(ACCENT)).ok().and_then(|s| Color::parse(&s)).unwrap_or(st.accent);
+         st.user = util::user_name();
+         st.todos = store::load(&file(TODOS));
+         st.own = store::load(&file(OWN));
+@@ -578,6 +583,7 @@ impl App {
              keyboard: None,
              key_used: false,
              turned: 0,
@@ -362,7 +439,7 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5
              steps: Default::default(),
              flipped: None,
              grab: crate::input::Grab::None,
-@@ -1123,7 +1126,11 @@ impl App {
+@@ -1123,7 +1129,11 @@ impl App {
                      self.close(false);
                  }
              }
@@ -375,7 +452,7 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5
              Tick::Tip => self.show_tip(),
              Tick::Peek => self.peek_now(),
              Tick::Line => self.dirty |= topic::MEDIA,
-@@ -1419,8 +1426,7 @@ impl App {
+@@ -1419,8 +1429,7 @@ impl App {
              Ev::Brightness(v) => {
                  let was = self.st.bright.replace(v);
                  smooth_platform::indicator::told(v, was.is_some_and(|b| b != v));
@@ -385,7 +462,7 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5
                      let _ = self.to.light.send(power::Cmd::Refresh);
                  }
                  if was.is_none() {
-@@ -1809,8 +1815,8 @@ impl App {
+@@ -1809,8 +1818,8 @@ impl App {
                  }
              }
              Msg::Screens(v) => {
@@ -396,7 +473,15 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5
                      self.dirty |= topic::SOUND;
                  }
              }
-@@ -2422,6 +2428,10 @@ impl App {
+@@ -2107,6 +2116,7 @@ impl App {
+                 let accent = accent.unwrap_or(smooth_core::color::rgb(0x7aa2f7));
+                 if accent != st.accent || glass {
+                     st.accent = accent;
++                    let _ = std::fs::write(file(ACCENT), accent.hex());
+                     self.look();
+                     self.restyle();
+                 }
+@@ -2422,6 +2432,10 @@ impl App {
              self.dirty |= topic::PILL;
          }
      }
@@ -408,7 +493,7 @@ index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2a647c976eb447d44f4adcd5747acbc5
      fn tells_brightness(&self) -> bool {
          self.st.cfg.pill.brightness && self.st.bright.is_some() && self.visible && !self.game && !self.run.trial && !self.screens.is_empty()
 diff --git a/crates/shell/src/input.rs b/crates/shell/src/input.rs
-index 02fab312d778c712159ff1606f85f9f99732ee84..0eaa88bf48f91f7a56d801ed93cc2e082ffed288 100644
+index 02fab312d778c712159ff1606f85f9f99732ee84..b2017823e87ccd87b80754ed07005415eba7d667 100644
 --- a/crates/shell/src/input.rs
 +++ b/crates/shell/src/input.rs
 @@ -12,7 +12,7 @@ use crate::uia::Ask;
@@ -466,6 +551,23 @@ index 02fab312d778c712159ff1606f85f9f99732ee84..0eaa88bf48f91f7a56d801ed93cc2e08
      pub fn volume_shown(&mut self) {
          self.st.hush();
          self.st.volume_until = Some(Instant::now() + LEVEL);
+@@ -1841,6 +1855,16 @@ impl App {
+                     toggle(self, What::Home, false);
+                 }
+             }
++            Key::Night => {
++                if !self.waiting(Tick::Night) {
++                    self.st.night = smooth_platform::night::get();
++                }
++                if let Some(on) = self.st.night.map(|on| !on) {
++                    self.st.night = Some(on);
++                    self.later(Tick::Night, 150);
++                    self.hint(g::NIGHT, tr("Night light"), if on { tr("On") } else { tr("Off") });
++                }
++            }
+             Key::Tray => {
+                 let here = self.here();
+                 let arrow = self.screens.iter().any(|s| s.m.id == here && !crate::views::bar::other_tray(&self.st, s.ctx).is_empty());
 diff --git a/crates/shell/src/overlay.rs b/crates/shell/src/overlay.rs
 index bb24ba107d3d90c74ff332d98df02154a02cd691..ec05e437263960bdb5958d201d85187d308412f3 100644
 --- a/crates/shell/src/overlay.rs

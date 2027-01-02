@@ -7,7 +7,8 @@
 - The wheel over the left islands, except the desktops, changes the brightness. Its slider no longer jumps back while the wheel turns.
 - Lyrics in Hindi and Punjabi script are shown in Latin letters.
 - The apps island can be taken off the bar.
-- It can start before Explorer.
+- It can start before Explorer, in the colours of the last wallpaper.
+- Win+Shift+N switches night light.
 
 [`build.ps1`](build.ps1) builds it with Git, Rust and PowerShell 7. Smooth's update button runs the same script for the new version and keeps the old one if the patch no longer fits.
 
