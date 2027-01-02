@@ -38,7 +38,6 @@ Register-ScheduledTask -TaskName 'Prune agent logs' `
 - [Free Download Manager](https://freedownloadmanager.org): download accelerator with torrent support
 - [VLC](https://www.videolan.org/vlc/): video player
 - [Wispr Flow](https://wisprflow.ai): voice typing in any app
-- [Tailscale](https://tailscale.com): private network between your own machines
 - [PowerToys](https://github.com/microsoft/PowerToys): Microsoft's extra tools for Windows
 - [WinUtil](https://github.com/ChrisTitusTech/winutil): Windows tweaks, fixes and app installs in one window
 - [Revo Uninstaller](https://www.revouninstaller.com): removes what an app's own uninstaller leaves
