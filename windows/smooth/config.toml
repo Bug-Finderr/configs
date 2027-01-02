@@ -1,40 +1,240 @@
 [general]
+language = "auto"
+name = "Brother"
 size = 86.0
+replace_taskbar = true
+win_key = true
+alt_tab = true
+media_keys = true
+clips_key = true
+search_key = true
+clock = "auto"
+week = "auto"
+calendar = "gregorian"
+second_calendar = "off"
 welcomed = true
+updates = true
 
 [look]
+theme = "auto"
+glass = "live"
+tint = 0.62
 shadows = 0.0
+corners = 100.0
+border = "normal"
+accent = ""
+font = ""
+animations = "windows"
 style = "calm"
 speed = "snappy"
+marquee = true
+saving = "windows"
+album_colour = true
 
 [bar]
 edge = "top"
-left = ["desktops", "ai", "apps"]
 order = ["pill"]
-right = ["network", "cpu", "memory", "wallpaper", "tray", "status"]
+left = [
+    "desktops",
+    "ai",
+    "cpu",
+    "memory",
+    "network",
+]
+right = [
+    "wallpaper",
+    "tray",
+    "status",
+]
+locked = false
+all_screens = true
+apps_on = "everywhere"
+floating_panels = true
+hide = "never"
+edge_glow = true
+line = false
+on_alert = false
+reserve_space = true
 distance = 4.0
+backing = "off"
+icon_size = 26.0
 magnify = false
+growth = 1.1
+hop = true
+round_icons = false
+recycle_bin = false
+middle_click_closes = false
+several = "next"
+wheel = "nothing"
+marks = "dots"
+recent = 0
+titles = false
+labels = true
+jumps = true
+badges = true
+previews = "always"
+peek = true
 meters = "compact"
+disk = "free"
+drive = ""
+adapter = ""
+bits = false
+desktops = "dots"
+scrolling = "volume"
+gpu = "load"
+card = "NVIDIA GeForce RTX 4050 Laptop GPU"
+hidden_apps = []
+always_show = []
+start_button = "hidden"
+tray_pins = []
+tray_order = []
+by_tray = []
+tray_hidden = []
 tray_arrow = true
 
+[bar.screens]
+
+[bar.icons]
+
+[bar.profiles]
+
+[switcher]
+place = "middle"
+by_click = false
+this_screen = false
+same_app = false
+
 [quick]
-tiles = ["network", "bluetooth", "sound", "power", "quiet", "focus", "microphones", "battery-saver", "night-light", "screenshot", "colour-picker", "project"]
+tiles = [
+    "network",
+    "bluetooth",
+    "sound",
+    "quiet",
+    "focus",
+    "microphones",
+    "battery-saver",
+    "night-light",
+    "screenshot",
+    "colour-picker",
+    "project",
+    "power",
+    "airplane",
+    "cast",
+]
 percent = true
+all_screens = false
+chime = false
+drives = true
 
 [status]
+seconds = false
+date = "day"
+two_lines = false
 calendar = true
+hidden = ["weather"]
+battery_percent = "always"
 devices = true
 keyboard = "never"
+keyboard_pill = true
 
 [pill]
-at_rest = "dot"
+at_rest = "greeting"
+words = ""
+brightness = true
 changes = true
+music = true
+quiet = []
+keys = true
+progress = true
+player = false
+lyrics = true
+
+[home]
+media = true
+new_songs = false
+timer = true
+stash = true
+todo = true
+notifications = true
+calendar = true
+focus_minutes = 25
+break_minutes = 0
+timers = [
+    5,
+    15,
+]
+remind_minutes = 10
+ring = true
+
+[weather]
+units = "celsius"
+air = false
+
+[search]
+engine = "google"
+own = ""
+files = true
+everything = false
+windows_start = false
+start_at = "button"
+start_size = "small"
+pinned = true
+recent = true
+places = false
+all_apps = true
+apps_as = "list"
+folders = true
+hidden = []
 
 [alerts]
+do_not_disturb = false
+quiet_shared = true
+in_pill = true
+card = "off"
+only_ours = false
+flashing = false
+screen = "all"
+codes = true
+over_full = false
+seconds = 6
 agents = "all"
+copilot = "off"
+opencode = "off"
+shots = true
 downloads = true
+muted = []
+no_flash = []
+
+[games]
+step_aside = true
+exes = []
+
+[feeds]
+github = "Bug-Finderr"
+calendars = []
+clipboard = true
+skip_secrets = true
+forget_days = 0
+remember = 150
 
 [ai]
-both = true
+t3 = true
+claude = true
+codex = true
+ask_claude = false
+ask_codex = false
+orca = false
+sources = []
+number = "week"
+both = false
 count = "used"
 detail = "marks"
+grouped = false
+warn = true
+
+[ai.accounts]
+
+[tools]
+task_manager = ""
+file_manager = 'C:\Program Files\winrust-files\rs-files.exe'
+settings = ""

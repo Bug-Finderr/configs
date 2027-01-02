@@ -8,6 +8,8 @@ windows/gh-route/target/
 windows/smooth/*
 !windows/smooth/config.toml
 !windows/smooth/README.md
+!windows/smooth/build.ps1
+!windows/smooth/smooth.patch
 
 legacy/windows-bar/yasb/yasb.log*
 legacy/windows-bar/yasb/yasb_colors.css

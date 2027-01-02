@@ -1,0 +1,481 @@
+diff --git a/crates/core/src/config.rs b/crates/core/src/config.rs
+index 27b482207288a55dcfa67d14ce64a605968653d3..a702ae54649f52e8c666249f6efcc000dff1f805 100644
+--- a/crates/core/src/config.rs
++++ b/crates/core/src/config.rs
+@@ -749,7 +749,7 @@ impl Bar {
+         for z in [Zone::Left, Zone::Right, Zone::Middle] {
+             self.row_mut(z).retain(|i| seen.insert(*i));
+         }
+-        for (must, at) in [(Island::Pill, self.order.len() / 2), (Island::Status, 0), (Island::Apps, usize::MAX)] {
++        for (must, at) in [(Island::Pill, self.order.len() / 2), (Island::Status, 0)] {
+             if !seen.contains(&must) {
+                 self.order.insert(at.min(self.order.len()), must);
+             }
+diff --git a/crates/core/src/lib.rs b/crates/core/src/lib.rs
+index 257ccfed718976b0797123372dd88d3d3c18ef9e..194e64098f62f72d09d33f54c6b0f0030162c8e1 100644
+--- a/crates/core/src/lib.rs
++++ b/crates/core/src/lib.rs
+@@ -33,6 +33,7 @@ pub mod qr;
+ pub mod quickadd;
+ pub mod release;
+ pub mod removal;
++pub mod roman;
+ pub mod search;
+ pub mod secrets;
+ pub mod start;
+diff --git a/crates/core/src/lyrics.rs b/crates/core/src/lyrics.rs
+index d08aadb557b1ba9d847859eaefef551d1e51686e..b39dbac7f1e5289a9007996d6b5a98af9fbe2d96 100644
+--- a/crates/core/src/lyrics.rs
++++ b/crates/core/src/lyrics.rs
+@@ -1,4 +1,5 @@
+ //! The words of a song and when each line of them is sung.
++use crate::roman::{self, latin};
+ use crate::search::encode;
+ use serde_json::Value;
+ use std::sync::Arc;
+@@ -97,7 +98,8 @@ pub fn address(title: &str, artist: &str, duration: f64) -> Option<String> {
+ pub fn songs(json: &str) -> Vec<Song> {
+     let v: Value = serde_json::from_str(json).unwrap_or_default();
+     let song = |x: &Value| {
+-        let lines = parse(x["syncedLyrics"].as_str()?);
++        let mut lines = parse(x["syncedLyrics"].as_str()?);
++        lines.iter_mut().for_each(|l| l.text = latin(&l.text));
+         (lines.len() > 1).then_some(Song { duration: x["duration"].as_f64()?, lines: lines.into() })
+     };
+     v.as_array().into_iter().flatten().filter_map(song).collect()
+@@ -105,7 +107,8 @@ pub fn songs(json: &str) -> Vec<Song> {
+ /// The recording that is as long as what is playing. In another one the words would come at the wrong time.
+ pub fn pick(songs: &[Song], duration: f64) -> Option<&Song> {
+     let off = |s: &Song| (s.duration - duration).abs();
+-    songs.iter().filter(|s| duration > 0.0 && off(s) <= 3.0).min_by(|a, b| off(a).total_cmp(&off(b)))
++    let arabic = |s: &Song| s.lines.iter().any(|l| roman::is_arabic(&l.text));
++    songs.iter().filter(|s| duration > 0.0 && off(s) <= 3.0).min_by(|a, b| arabic(a).cmp(&arabic(b)).then(off(a).total_cmp(&off(b))))
+ }
+ /// The line at `t`, unless the first one is still to come.
+ pub fn line_at(lines: &[Line], t: f64) -> Option<usize> {
+diff --git a/crates/core/src/roman.rs b/crates/core/src/roman.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2dbbe33568855fd2b9d9c84466ab24c9a357d086
+--- /dev/null
++++ b/crates/core/src/roman.rs
+@@ -0,0 +1,268 @@
++//! Hindi and Punjabi words the way people type them in Latin letters: `रंगों सा ये जहाँ` is `rangon sa ye jahan`.
++
++/// Spellings that everybody uses and no rule gives, by their `key`.
++const USUAL: &[(&str, &str)] = &[
++    ("नहीं", "nahi"),
++    ("वह", "woh"),
++    ("वो", "woh"),
++    ("क्यों", "kyun"),
++    ("क्यूं", "kyun"),
++    ("यूं", "yun"),
++    ("मां", "maa"),
++    ("तो", "toh"),
++    ("ऐ", "ae"),
++    ("पी", "pee"),
++    ("छू", "chhoo"),
++    ("तूने", "tune"),
++    ("कई", "kai"),
++    ("भाई", "bhai"),
++    ("वाला", "wala"),
++    ("वाले", "wale"),
++    ("वाली", "wali"),
++    ("हम", "hum"),
++    ("हमसफर", "humsafar"),
++    ("बेवफा", "bewafa"),
++    ("केसरिया", "kesariya"),
++    ("हाय", "haaye"),
++    ("लव", "love"),
++    ("जिंदगी", "zindagi"),
++    ("जिन्दगी", "zindagi"),
++    ("नजर", "nazar"),
++    ("जरा", "zara"),
++    ("आवाज", "aawaaz"),
++    ("हजार", "hazaar"),
++    ("ਪਿਆਰ", "pyaar"),
++    ("ਨੂੰ", "nu"),
++    ("ਮੈਨੂੰ", "mainu"),
++    ("ਤੈਨੂੰ", "tenu"),
++];
++/// Without the dot that many leave out, and with one sign for a vowel said through the nose.
++fn key(word: &str) -> String {
++    let one = |c: char| match c {
++        '\u{901}' => '\u{902}',
++        '\u{95b}' => '\u{91c}',
++        '\u{95e}' => '\u{92b}',
++        c => c,
++    };
++    word.chars().filter(|c| *c != '\u{93c}').map(one).collect()
++}
++
++#[derive(Clone, Copy, PartialEq)]
++enum Unit {
++    Consonant(&'static str),
++    /// A vowel by its place in the block: `0x05` is a, `0x06` aa and so on.
++    Vowel(u32),
++    /// The one that is not written. Whether it is said depends on its neighbours.
++    Silent,
++    Nasal,
++}
++use Unit::*;
++
++/// Where a letter stands in its block. Devanagari and Gurmukhi have the same letters in the same places.
++fn place(c: char) -> Option<u32> {
++    let c = c as u32;
++    matches!(c & !0x7f, 0x900 | 0xa00).then_some(c & 0x7f)
++}
++/// Its short vowels are not written, so it cannot be spelled out.
++pub fn is_arabic(s: &str) -> bool {
++    s.chars().any(|c| ('\u{600}'..='\u{6ff}').contains(&c))
++}
++
++fn consonant(at: u32, dotted: bool) -> Option<&'static str> {
++    Some(match (at, dotted) {
++        (0x15, true) | (0x58, _) => "q",
++        (0x1c, true) | (0x5b, _) => "z",
++        (0x2b, true) | (0x5e, _) => "f",
++        (0x15, _) => "k",
++        (0x16, _) | (0x59, _) => "kh",
++        (0x17, _) | (0x5a, _) => "g",
++        (0x18, _) => "gh",
++        (0x19, _) | (0x1e, _) | (0x23, _) | (0x28, _) | (0x29, _) => "n",
++        (0x1a, _) => "ch",
++        (0x1b, _) => "chh",
++        (0x1c, _) => "j",
++        (0x1d, _) => "jh",
++        (0x1f, _) | (0x24, _) => "t",
++        (0x20, _) | (0x25, _) => "th",
++        (0x21, _) | (0x26, _) | (0x5c, _) => "d",
++        (0x22, _) | (0x27, _) | (0x5d, _) => "dh",
++        (0x2a, _) => "p",
++        (0x2b, _) => "ph",
++        (0x2c, _) => "b",
++        (0x2d, _) => "bh",
++        (0x2e, _) => "m",
++        (0x2f, _) | (0x5f, _) => "y",
++        (0x30, _) | (0x31, _) => "r",
++        (0x32, _) | (0x33, _) => "l",
++        (0x34, _) => "zh",
++        (0x35, _) => "v",
++        (0x36, _) | (0x37, _) | (0x38, true) => "sh",
++        (0x38, _) => "s",
++        (0x39, _) => "h",
++        _ => return None,
++    })
++}
++
++fn units(word: &str) -> Vec<Unit> {
++    let (mut out, mut letters) = (vec![], word.chars().filter_map(place).peekable());
++    while let Some(at) = letters.next() {
++        let dotted = letters.next_if_eq(&0x3c).is_some();
++        if let Some(c) = consonant(at, dotted) {
++            out.push(Consonant(c));
++            match letters.peek() {
++                Some(0x4d) => drop(letters.next()),
++                Some(0x3e..=0x4c) => {}
++                _ => out.push(Silent),
++            }
++            continue;
++        }
++        match at {
++            0x01 | 0x02 | 0x70 => out.push(Nasal),
++            // Punjabi writes a sign in front of a letter that is said twice.
++            0x71 => out.extend(letters.peek().and_then(|l| consonant(*l, false)).map(|c| Consonant(&c[..1]))),
++            0x03 => out.push(Consonant("h")),
++            0x05..=0x14 => out.push(Vowel(at)),
++            // The signs of the vowels come in the same order as their letters.
++            0x3e..=0x4c => out.push(Vowel(at - 0x38)),
++            _ => {}
++        }
++    }
++    out
++}
++
++/// Takes out the vowels nobody says: at the end, and between two syllables that hold without them.
++fn speak(u: &mut Vec<Unit>) {
++    let vowel = |u: &[Unit], i: usize| matches!(u.get(i), Some(Vowel(_) | Silent));
++    let sound = |u: &[Unit], i: usize| matches!(u.get(i), Some(Consonant(_)));
++    let many = (0..u.len()).filter(|i| vowel(u, *i)).count() > 1;
++    if many && u.last() == Some(&Silent) {
++        let heavy = u.len() > 2 && sound(u, u.len() - 3) && matches!(u[u.len() - 3..], [Consonant("t"), Consonant("r"), _] | [_, Consonant("y" | "v"), _]);
++        if !heavy {
++            u.pop();
++        }
++    }
++    for i in (2..u.len()).rev() {
++        if u[i] == Silent && sound(u, i - 1) && vowel(u, i - 2) && sound(u, i + 1) && vowel(u, i + 2) {
++            u.remove(i);
++        }
++    }
++}
++
++fn spell(u: &[Unit]) -> String {
++    let vowels = u.iter().filter(|u| matches!(u, Vowel(_) | Silent)).count();
++    let mut out = String::new();
++    for (i, unit) in u.iter().enumerate() {
++        let (before, next) = (i.checked_sub(1).map(|i| u[i]), u.get(i + 1).copied());
++        let last = u[i + 1..].iter().all(|u| !matches!(u, Vowel(_) | Silent));
++        let first = !u[..i].iter().any(|u| matches!(u, Vowel(_) | Silent));
++        let open = next.is_none();
++        let nasal_end = next == Some(Nasal) && i + 2 == u.len();
++        let behind_vowel = matches!(before, Some(Vowel(_) | Silent));
++        match *unit {
++            Consonant(c) => out.push_str(match (c, next) {
++                ("ch", Some(Consonant("ch" | "chh"))) => "c",
++                ("chh", _) if matches!(before, Some(Consonant("ch"))) => "ch",
++                ("chh", None) => "ch",
++                ("j", Some(Consonant("n"))) if i + 2 < u.len() && i == 0 => "g",
++                ("v", Some(Vowel(0x06))) => "w",
++                ("v", Some(Silent)) if i == 0 => "w",
++                // Elsewhere it is an f, also where somebody has left out its dot.
++                ("ph", _) if i > 0 => "f",
++                _ => c,
++            }),
++            Silent => {
++                // `pehla`, `sheher`: before an h that carries no vowel of its own.
++                let breath = next == Some(Consonant("h")) && !matches!(u.get(i + 2), Some(Vowel(_))) && (i <= 2 || !last);
++                out.push(if breath && !(last && vowels > 1) { 'e' } else { 'a' })
++            }
++            Nasal => out.push_str(match next {
++                Some(Consonant("p" | "b" | "bh" | "ph")) => "m",
++                Some(Consonant("n" | "m" | "h")) => "",
++                _ => "n",
++            }),
++            Vowel(v) => out.push_str(match v {
++                0x05 => "a",
++                0x06 if matches!(before, Some(Vowel(0x07 | 0x08))) => "ya",
++                0x06 if i == 0 || !open && (first || last && !nasal_end) => "aa",
++                0x06 => "a",
++                0x07 => "i",
++                0x08 if open && vowels == 2 && matches!(before, Some(Vowel(0x06) | Silent)) => "yi",
++                0x08 if open || nasal_end || behind_vowel || matches!(next, Some(Vowel(_))) => "i",
++                0x08 => "ee",
++                0x09 => "u",
++                0x0a if open || behind_vowel => "u",
++                0x0a => "oo",
++                0x0b => "ri",
++                0x0d..=0x0f if nasal_end => "ein",
++                0x0d..=0x0f if matches!(before, Some(Vowel(0x06..=0x08 | 0x13) | Silent)) => "ye",
++                0x0d..=0x0f => "e",
++                0x10 => "ai",
++                0x14 => "au",
++                _ => "o",
++            }),
++        }
++    }
++    // The nasal is a part of that ending already.
++    out.strip_suffix("einn").map(|s| format!("{s}ein")).unwrap_or(out)
++}
++
++fn word(w: &str) -> String {
++    let key = key(w);
++    if let Some((_, usual)) = USUAL.iter().find(|u| u.0 == key) {
++        return usual.to_string();
++    }
++    let mut u = units(w);
++    speak(&mut u);
++    spell(&u)
++}
++
++/// A whole line. What is not in such a script stays as it is.
++pub fn latin(line: &str) -> String {
++    if !line.chars().any(|c| place(c).is_some()) {
++        return line.into();
++    }
++    let (mut out, mut w) = (String::new(), String::new());
++    for c in line.chars().chain(['\0']) {
++        match place(c) {
++            Some(at @ 0x64..=0x6f) => {
++                out.push_str(&word(&std::mem::take(&mut w)));
++                out.push(if at < 0x66 { '.' } else { char::from(b'0' + (at - 0x66) as u8) });
++            }
++            Some(_) => w.push(c),
++            // Joiners only change how a letter is drawn.
++            None if matches!(c, '\u{200c}' | '\u{200d}') => {}
++            None => {
++                if !w.is_empty() {
++                    out.push_str(&word(&std::mem::take(&mut w)));
++                }
++                out.push(c);
++            }
++        }
++    }
++    out.pop();
++    let mut letters = out.chars();
++    letters.next().map_or_else(String::new, |f| f.to_uppercase().chain(letters).collect())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::latin;
++    #[test]
++    fn spells_the_way_people_type() {
++        for (line, want) in [
++            ("खो गए हम कहाँ, रंगों सा ये जहाँ", "Kho gaye hum kahan, rangon sa ye jahan"),
++            ("रूह से बहती हुई धुन ये इशारे दे", "Rooh se behti hui dhun ye ishare de"),
++            ("तुम्हें दिल की बातें, तेरी आँखें", "Tumhein dil ki baatein, teri aankhein"),
++            ("अच्छा सच्चा प्यार समझना", "Accha saccha pyaar samajhna"),
++            ("मुसाफिर फिर ज़िंदगी है।", "Musafir phir zindagi hai."),
++            ("ਰੱਬ ਤੇਰੀਆਂ ਅੱਖੀਆਂ ਸ\u{a3c}ਾਮ", "Rabb teriyan akkhiyan shaam"),
++            ("यूँ यूं माँ मां नज\u{93c}र न\u{95b}र नजर", "Yun yun maa maa nazar nazar nazar"),
++            ("Oh, मैं यह में x2 २", "Oh, main yeh mein x2 2"),
++        ] {
++            assert_eq!(latin(line), want);
++        }
++        for same in ["", "la la La", "Ça va", "காதல்"] {
++            assert_eq!(latin(same), same);
++        }
++    }
++}
+diff --git a/crates/platform/src/taskbar.rs b/crates/platform/src/taskbar.rs
+index f3a807068751ebaf3607cc6add108d6574089ff8..a4524c7b9b286b9d8ea5659ba08f3ea4938aef72 100644
+--- a/crates/platform/src/taskbar.rs
++++ b/crates/platform/src/taskbar.rs
+@@ -266,7 +266,8 @@ pub fn hidden() -> bool {
+ }
+ pub fn hide() {
+     ask(|| {
+-        let state = (!hidden()).then(state);
++        // Before Explorer has a taskbar nobody can say how it was. One that hides itself does not flash up when it comes.
++        let state = (!hidden()).then(|| if explorer_bars().is_empty() { ABS_AUTOHIDE } else { state() });
+         if state.is_some_and(|s| smooth_core::store::write_atomic(&note(), s.to_string().as_bytes()).is_err()) {
+             return;
+         }
+diff --git a/crates/shell/src/app.rs b/crates/shell/src/app.rs
+index 47b98d262f1de5fd2fe1901f3077b9b1ec88085d..2c87077d4f874b895b5b488784a92b9b44c8dffd 100644
+--- a/crates/shell/src/app.rs
++++ b/crates/shell/src/app.rs
+@@ -1123,7 +1123,11 @@ impl App {
+                     self.close(false);
+                 }
+             }
+-            Tick::Cover => taskbar::cover_again(),
++            Tick::Cover => {
++                taskbar::cover_again();
++                // Only Explorer knows the wallpaper, and it may start after us.
++                self.wallpaper();
++            }
+             Tick::Tip => self.show_tip(),
+             Tick::Peek => self.peek_now(),
+             Tick::Line => self.dirty |= topic::MEDIA,
+diff --git a/crates/shell/src/overlay.rs b/crates/shell/src/overlay.rs
+index bb24ba107d3d90c74ff332d98df02154a02cd691..ec05e437263960bdb5958d201d85187d308412f3 100644
+--- a/crates/shell/src/overlay.rs
++++ b/crates/shell/src/overlay.rs
+@@ -1341,7 +1341,7 @@ impl Overlay {
+     /// An island rises to meet the pointer.
+     pub fn lift(&self, i: Island, up: bool, motion: Motion) {
+         let Some(s) = self.surface(Slot::Bar(i)).filter(|s| i != Island::Apps && (!up || matches!(s.what, What::Island(_)))) else { return };
+-        let by = if up && !motion.reduced { (3.0 * self.scale).round() } else { 0.0 };
++        let by = 0.0;
+         let _ = s.glass.lift(self.edge.inward(by), motion.follow());
+     }
+     /// Would something of this size show here, with the pointer there on the desktop?
+diff --git a/crates/shell/src/update.rs b/crates/shell/src/update.rs
+index fb0a7767f46c67a79a0191ed23cac0b87209f01f..b5781410f05f4e657e058379941c5621a51f6605 100644
+--- a/crates/shell/src/update.rs
++++ b/crates/shell/src/update.rs
+@@ -61,10 +61,22 @@ pub fn look(link: &Link) {
+ pub fn fetch(link: &Link, r: Release, trial: bool) {
+     let link = link.clone();
+     thread("update", move || {
+-        let done = bytes(&link, &r).and_then(|b| replace(&exe(), &b, &r, trial));
++        let done = built(&r).and_then(|b| replace(&exe(), &b, &r, trial));
+         link.send(Msg::Updated(done));
+     });
+ }
++/// This copy has changes of its own, so a new version is built with them instead of fetched.
++fn built(r: &Release) -> Result<Vec<u8>, String> {
++    let script = smooth_platform::util::data_dir().join("build.ps1");
++    let out = Command::new("pwsh").args(["-NoProfile", "-File"]).arg(script).arg(r.version.to_string()).stdin(Stdio::null()).creation_flags(CREATE_NO_WINDOW.0).output();
++    let out = out.map_err(|e| e.to_string())?;
++    let last = |b: &[u8]| String::from_utf8_lossy(b).trim().lines().last().unwrap_or("").to_string();
++    if !out.status.success() {
++        return Err(last(&out.stderr));
++    }
++    std::fs::read(last(&out.stdout)).map_err(|e| e.to_string())
++}
++#[allow(dead_code)]
+ fn bytes(link: &Link, r: &Release) -> Result<Vec<u8>, String> {
+     let mut told = 0;
+     let part = |n: usize| {
+diff --git a/crates/shell/src/views/bar.rs b/crates/shell/src/views/bar.rs
+index 29cd6c5c174191bcf6d8e1d8fd2847a424571e6b..12212d35b72ffc26d51bf85c1ef0f3d585a218ef 100644
+--- a/crates/shell/src/views/bar.rs
++++ b/crates/shell/src/views/bar.rs
+@@ -18,13 +18,13 @@ use smooth_platform::stats::{Disk, Gpu};
+ use smooth_platform::tray::Pace;
+ 
+ pub const H: f32 = 40.0;
+-pub const PILL_H: f32 = 46.0;
++pub const PILL_H: f32 = H;
+ pub const SLOT: f32 = 42.0;
+ /// The sprite of the mark, among those of the apps, and the picture for it among the chosen ones.
+ pub const START: &str = "start:";
+ pub const BIN: &str = "shell:RecycleBinFolder";
+ /// The picture of a screenshot in the pill.
+-const SHOT_H: f32 = 34.0;
++const SHOT_H: f32 = 30.0;
+ const SHOT_GAP: f32 = 6.0;
+ pub const SHOT_ROUND: f32 = 10.0;
+ /// The most room for words of one's own.
+@@ -1197,7 +1197,7 @@ const COVER: f32 = 48.0;
+ fn song(ui: &mut Ui, st: &State, t: &smooth_platform::media::Track, r: Rect) {
+     let c = ui.c;
+     let full = ui.p.measure(&t.title, 13.0, 600);
+-    let (title, artist) = if t.artist.is_empty() { (r, None) } else { (rect(r.x, 6.0, r.w, 18.0), Some(rect(r.x, 23.0, r.w, 16.0))) };
++    let (title, artist) = if t.artist.is_empty() { (r, None) } else { (rect(r.x, 2.0, r.w, 18.0), Some(rect(r.x, 18.0, r.w, 16.0))) };
+     let style = Ui::style(13.0, 600, c.text, Align::Left);
+     if full > r.w && st.cfg.look.marquee && st.moves() && !st.saving() {
+         ui.out.marquee = Some((title, t.title.clone(), style));
+@@ -1230,9 +1230,9 @@ fn sung(ui: &mut Ui, st: &State, t: &smooth_platform::media::Track, r: Rect) {
+     };
+     // A long line is written smaller before it is cut short.
+     let size = [13.5, 12.5, 11.5].into_iter().find(|s| ui.p.measure(line, *s, 600) <= r.w).unwrap_or(11.5);
+-    let high = if below.is_empty() { r.center(r.w, 22.0) } else { rect(r.x, 5.0, r.w, 20.0) };
++    let high = if below.is_empty() { r.center(r.w, 22.0) } else { rect(r.x, 1.0, r.w, 20.0) };
+     ui.out.verse = Some((high, line.into(), Ui::style(size, 600, ui.c.text, Align::Center)));
+-    ui.center(&below, rect(r.x, 24.0, r.w, 15.0), 11.0, 400, ui.c.dim);
++    ui.center(&below, rect(r.x, 19.0, r.w, 15.0), 11.0, 400, ui.c.dim);
+ }
+ fn pill(f: &mut Flow, st: &State, ctx: Ctx) {
+     let now = st.pill(ctx.monitor);
+@@ -1311,8 +1311,8 @@ fn says(f: &mut Flow, st: &State, ctx: Ctx, what: Pill, wide: f32) {
+                 if n > 1 {
+                     return ui.text(&title, r, 13.0, 600, if waits { c.warn } else { c.text });
+                 }
+-                ui.text(&title, rect(r.x, 6.0, r.w, 18.0), 13.0, 600, c.text);
+-                ui.text(doing(a.phase), rect(r.x, 23.0, r.w, 16.0), 11.5, 400, if waits { c.warn } else { c.dim });
++                ui.text(&title, rect(r.x, 2.0, r.w, 18.0), 13.0, 600, c.text);
++                ui.text(doing(a.phase), rect(r.x, 18.0, r.w, 16.0), 11.5, 400, if waits { c.warn } else { c.dim });
+             });
+             f.gap(18.0);
+         }
+@@ -1322,14 +1322,14 @@ fn says(f: &mut Flow, st: &State, ctx: Ctx, what: Pill, wide: f32) {
+                 f.add(0.0, |ui, _| {
+                     // Along the straight part of the edge.
+                     let a = ui.p.area();
+-                    let line = rect(a.h / 2.0, a.h - 4.5, a.w - a.h, 2.0);
++                    let line = rect(a.h / 2.0, a.h - 3.5, a.w - a.h, 2.0);
+                     ui.p.fill(line, 1.0, c.track);
+                     ui.p.fill(ui.fixed(rect(line.x, line.y, (line.w * (t.now() / t.duration) as f32).max(2.0), line.h), line), 1.0, music_color(st));
+                 });
+             }
+             f.gap(8.0);
+             f.add(30.0, |ui, r| {
+-                let r = r.center(30.0, 30.0);
++                let r = r.center(28.0, 28.0);
+                 match &st.cover {
+                     Some(k) => ui.p.image(&k.1, r, 9.0, 1.0),
+                     None => ui.picture(&IconRef::App(t.app.clone()), r),
+@@ -1461,8 +1461,8 @@ fn says(f: &mut Flow, st: &State, ctx: Ctx, what: Pill, wide: f32) {
+             let (title, sub) = (tr("Screenshot"), tr("Drag it anywhere"));
+             let w = f.sh.measure(title, 13.0, 600, None).0.max(f.sh.measure(sub, 11.5, 400, None).0).ceil() + 2.0;
+             f.add(w, |ui, r| {
+-                ui.text(title, rect(r.x, 6.0, r.w, 18.0), 13.0, 600, c.text);
+-                ui.text(sub, rect(r.x, 23.0, r.w, 16.0), 11.5, 400, c.dim);
++                ui.text(title, rect(r.x, 2.0, r.w, 18.0), 13.0, 600, c.text);
++                ui.text(sub, rect(r.x, 18.0, r.w, 16.0), 11.5, 400, c.dim);
+             });
+             f.gap(20.0);
+         }
