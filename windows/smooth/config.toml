@@ -108,16 +108,12 @@ same_app = false
 tiles = [
     "network",
     "bluetooth",
-    "sound",
     "quiet",
     "focus",
-    "microphones",
     "battery-saver",
     "night-light",
-    "screenshot",
     "colour-picker",
     "project",
-    "power",
     "airplane",
     "cast",
 ]
