@@ -3,6 +3,7 @@ size = 86.0
 welcomed = true
 
 [look]
+shadows = 0.0
 style = "calm"
 speed = "snappy"
 

@@ -4,3 +4,10 @@ mac/backup_zshrc/backup.log
 windows/catfetch/*.sixel
 
 windows/gh-route/target/
+
+windows/smooth/*
+!windows/smooth/config.toml
+!windows/smooth/README.md
+
+legacy/windows-bar/yasb/yasb.log*
+legacy/windows-bar/yasb/yasb_colors.css
