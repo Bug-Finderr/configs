@@ -37,11 +37,11 @@ order = ["pill"]
 left = [
     "desktops",
     "ai",
-]
-right = [
-    "network",
     "cpu",
     "memory",
+    "network",
+]
+right = [
     "wallpaper",
     "tray",
     "status",
@@ -236,5 +236,5 @@ warn = true
 
 [tools]
 task_manager = ""
-file_manager = ""
+file_manager = 'C:\Program Files\winrust-files\rs-files.exe'
 settings = ""
