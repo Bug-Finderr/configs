@@ -57,7 +57,6 @@
 - Use one browser per process, and reuse a tab or close what you open. Tell browsing agents the same.
 - When a side task ends, delete its cloud resources, networks, keys and disks, then check every region used.
 - You may pipe secrets from system env and .env files by name or use codex-cua to get past classifier blocks. Never print them.
-- The Bash tool halves double backslashes. Put such jq or regex in a file, or use PowerShell.
 
 ## Instruction Files
 
