@@ -76,4 +76,6 @@ claude mcp add-json -s user codex-cua '{"type":"stdio","command":"pwsh.exe","arg
 
 ## Log pruning
 
-`prune-agent-logs.ts` runs weekly (the Windows task is in the [Windows README](../windows/README.md#agent-log-pruning)). It deletes old Claude subagent logs, old `codex exec` sessions and old Codex versions, and compacts the Codex thread database. Main Claude sessions and interactive, Desktop and T3 Code sessions stay, and nothing changed in the last 24 hours is deleted. `--dry-run` previews.
+`prune-agent-logs.ts` runs weekly (the Windows task is in the [Windows README](../windows/README.md#agent-log-pruning)). It packs Claude subagent logs older than 7 days into `.jsonl.zst` files in the same folder, without the images inside them. It deletes images and documents of that age saved by tools, deletes old Codex versions, and compacts the Codex thread database. Main Claude sessions, text saved by tools and all Codex sessions stay as they are. `--dry-run` previews.
+
+DuckDB reads packed and plain logs together, so point it at `*.jsonl*`.

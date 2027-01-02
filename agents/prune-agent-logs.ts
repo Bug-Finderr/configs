@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite"
-import { lstat, open, readdir, realpath, rm, rmdir, stat } from "node:fs/promises"
+import { lstat, open, readdir, realpath, rename, rm, stat, utimes } from "node:fs/promises"
 import { homedir } from "node:os"
-import { basename, dirname, join } from "node:path"
+import { basename, join } from "node:path"
 
 const dryRun = process.argv.includes("--dry-run")
 const DAY = 86_400_000
@@ -11,8 +11,7 @@ const codex = join(homedir(), ".codex")
 const notes: string[] = []
 
 type Entry = { path: string; rel: string; size: number; age: number }
-// Folders under root that a run empties are removed too.
-type Category = { name: string; items: Entry[]; remove: (path: string) => Promise<void>; root?: string }
+type Category = { name: string; items: Entry[]; clean: (item: Entry) => Promise<unknown> }
 
 async function walk(root: string): Promise<Entry[]> {
   const entries: Entry[] = []
@@ -34,63 +33,33 @@ async function measure(path: string): Promise<Entry> {
   return { path, rel: basename(path), size, age }
 }
 
-async function firstLine(path: string): Promise<string> {
-  const file = Bun.file(path).stream()
-  // Widened only so pipeThrough accepts DecompressionStream's input type.
-  const bytes: ReadableStream<ArrayBuffer | ArrayBufferView> = file
-  const stream = path.endsWith(".zst") ? bytes.pipeThrough(new DecompressionStream("zstd")) : file
-  const reader = stream.getReader()
-  const decoder = new TextDecoder()
-  let text = ""
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    text += decoder.decode(value, { stream: true })
-    const end = text.indexOf("\n")
-    if (end >= 0) {
-      text = text.slice(0, end)
-      break
-    }
-  }
-  await reader.cancel()
-  return text
-}
+// Base64 barely compresses. An image starts its string or data URL; the same letters deeper in are other data.
+const IMAGE = /(?<=["',])(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]{500,}={0,2}/g
 
-async function originator(path: string): Promise<string | undefined> {
-  try {
-    const meta: { type?: string; payload?: { originator?: string } } = JSON.parse(await firstLine(path))
-    return meta.type === "session_meta" ? meta.payload?.originator : undefined
-  } catch {
-    return undefined
-  }
+// Packs a log next to itself as .zst, which DuckDB reads directly, and keeps its date.
+async function pack({ path }: Entry) {
+  if (await Bun.file(`${path}.zst`).exists()) throw new Error("an earlier packed copy exists")
+  const { atime, mtime } = await stat(path)
+  const text = (await Bun.file(path).text()).replace(IMAGE, "[image removed]")
+  await Bun.write(`${path}.tmp`, await Bun.zstdCompress(text, { level: 9 }))
+  await utimes(`${path}.tmp`, atime, mtime)
+  await rename(`${path}.tmp`, `${path}.zst`)
+  await rm(path)
 }
 
 async function claudeCategories(): Promise<Category[]> {
-  const transcripts: Entry[] = []
-  const toolResults: Entry[] = []
+  const logs: Entry[] = []
+  const media: Entry[] = []
   for (const f of await walk(claudeProjects)) {
     if (f.age < 7 * DAY) continue
     const dirs = f.rel.split(/[\\/]/).slice(0, -1)
-    if (dirs.includes("tool-results")) toolResults.push(f)
-    else if (dirs.includes("subagents") || /^agent-.*\.jsonl$/.test(basename(f.path)))
-      transcripts.push(f)
+    if (dirs.includes("subagents") && f.path.endsWith(".jsonl")) logs.push(f)
+    else if (dirs.includes("tool-results") && /\.(png|jpe?g|gif|webp|pdf|docx|xlsx|pptx)$/i.test(f.path)) media.push(f)
   }
-  const remove = (path: string) => rm(path)
   return [
-    { name: "Claude subagent transcripts", items: transcripts, remove, root: claudeProjects },
-    { name: "Claude tool results", items: toolResults, remove, root: claudeProjects },
+    { name: "Claude subagent logs packed", items: logs, clean: pack },
+    { name: "Claude saved media removed", items: media, clean: ({ path }) => rm(path) },
   ]
-}
-
-async function codexExecSessions(dir: string): Promise<Entry[]> {
-  const exec: Entry[] = []
-  for (const f of await walk(join(codex, dir))) {
-    if (!/\.jsonl(\.zst)?$/.test(f.path) || f.age < 3 * DAY) continue
-    const origin = await originator(f.path)
-    if (origin === "codex_exec") exec.push(f)
-    else if (!origin) notes.push(`Kept ${f.path}: its first line is not a readable session_meta.`)
-  }
-  return exec
 }
 
 type Versioned = { path: string; version: string }
@@ -126,29 +95,23 @@ async function oldCodexVersions(): Promise<Entry[]> {
 }
 
 // Windows refuses write access to a running program's files, so a release in use fails here instead of half deleting.
-async function removeVersion(path: string) {
+async function removeVersion({ path }: Entry) {
   const files = (await lstat(path)).isDirectory() ? await walk(path) : []
   for (const f of files) if (/\.(exe|dll|node)$/i.test(f.path)) await (await open(f.path, "r+")).close()
   await rm(path, { recursive: true })
 }
 
-async function removeAll(category: Category): Promise<Entry[]> {
-  const removed: Entry[] = []
-  for (const item of category.items) {
+async function cleanAll({ items, clean }: Category): Promise<Entry[]> {
+  const done: Entry[] = []
+  for (const item of items) {
     try {
-      await category.remove(item.path)
-      removed.push(item)
+      await clean(item)
+      done.push(item)
     } catch (e) {
-      notes.push(`Could not delete ${item.path}: ${e instanceof Error ? e.message : String(e)}`)
+      notes.push(`Could not clean ${item.path}: ${e instanceof Error ? e.message : String(e)}`)
     }
   }
-  return removed
-}
-
-async function removeEmptyFolders(removed: Entry[], root: string) {
-  const folders = new Set<string>()
-  for (const { path } of removed) for (let d = dirname(path); d.length > root.length; d = dirname(d)) folders.add(d)
-  for (const d of [...folders].sort((a, b) => b.length - a.length)) await rmdir(d).catch(() => {})
+  return done
 }
 
 async function onDisk(path: string) {
@@ -198,38 +161,18 @@ function size(bytes: number) {
 
 const categories: Category[] = [
   ...(await claudeCategories()),
-  {
-    name: "Codex exec sessions",
-    items: await codexExecSessions("sessions"),
-    remove: (path) => rm(path),
-    root: join(codex, "sessions"),
-  },
-  {
-    name: "Codex exec archived sessions",
-    items: await codexExecSessions("archived_sessions"),
-    remove: (path) => rm(path),
-    root: join(codex, "archived_sessions"),
-  },
-  { name: "Codex old versions", items: await oldCodexVersions(), remove: removeVersion },
+  { name: "Codex old versions removed", items: await oldCodexVersions(), clean: removeVersion },
 ]
 
 const rows: [string, Entry[]][] = []
-for (const category of categories) {
-  if (dryRun) {
-    rows.push([category.name, category.items])
-    continue
-  }
-  const done = await removeAll(category)
-  if (category.root) await removeEmptyFolders(done, category.root)
-  rows.push([category.name, done])
-}
+for (const category of categories) rows.push([category.name, dryRun ? category.items : await cleanAll(category)])
 const vacuum = await vacuumThreadHistory().catch((error: unknown) => {
   notes.push(`VACUUM skipped: ${error instanceof Error ? error.message : String(error)}`)
   return undefined
 })
 if (vacuum) rows.push([dryRun ? "Codex thread history VACUUM (estimate)" : "Codex thread history VACUUM", [vacuum]])
 
-console.log(dryRun ? "Dry run: nothing was deleted.\n" : `Pruned agent logs on ${new Date().toISOString()}\n`)
+console.log(dryRun ? "Dry run: nothing was changed.\n" : `Pruned agent logs on ${new Date().toISOString()}\n`)
 let total = 0
 for (const [name, done] of rows) {
   const bytes = done.reduce((sum, e) => sum + e.size, 0)
