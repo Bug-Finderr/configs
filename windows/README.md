@@ -27,3 +27,19 @@ Register-ScheduledTask -TaskName 'Prune agent logs' `
     -Action (New-ScheduledTaskAction -Execute 'conhost.exe' `
         -Argument '--headless cmd /c %USERPROFILE%\.bun\bin\bun.exe C:\Dev\configs\agents\prune-agent-logs.ts >> %USERPROFILE%\.claude\prune-agent-logs.log 2>&1')
 ```
+
+## Apps
+
+- [Smooth](smooth/): bar, Start, Alt+Tab and quick settings
+- [Raycast](https://raycast.com): launcher with clipboard history and snippets
+- [WinRust](https://github.com/HuhDept/WinRust): file manager that opens on Win+E
+- [Argus](https://github.com/Ray-lea/Argus): task manager with history and temperatures
+- [Sonora](https://github.com/sonorahq/sonora): light Spotify player, needs Premium
+- [Free Download Manager](https://freedownloadmanager.org): download accelerator with torrent support
+- [VLC](https://www.videolan.org/vlc/): video player
+- [Wispr Flow](https://wisprflow.ai): voice typing in any app
+- [Tailscale](https://tailscale.com): private network between your own machines
+- [PowerToys](https://github.com/microsoft/PowerToys): Microsoft's extra tools for Windows
+- [WinUtil](https://github.com/ChrisTitusTech/winutil): Windows tweaks, fixes and app installs in one window
+- [Revo Uninstaller](https://www.revouninstaller.com): removes what an app's own uninstaller leaves
+- [gsudo](https://github.com/gerardog/gsudo): `sudo` for Windows
