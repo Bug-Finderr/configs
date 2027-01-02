@@ -2,5 +2,6 @@
     "taskbarLocation": "top",
     "taskbarLocationSecondary": "sameAsPrimary",
     "runningIndicatorsOnTop": 0,
+    "useNativeTaskbar": 1,
     "startMenuAnimationAdjust": 1
 }
