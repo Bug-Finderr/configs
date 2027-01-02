@@ -1,10 +1,8 @@
 [general]
-name = "Brother"
 size = 86.0
 welcomed = true
 
 [look]
-animations = "on"
 style = "calm"
 speed = "snappy"
 
@@ -18,16 +16,24 @@ magnify = false
 meters = "compact"
 tray_arrow = true
 
+[quick]
+tiles = ["network", "bluetooth", "sound", "power", "quiet", "focus", "microphones", "battery-saver", "night-light", "screenshot", "colour-picker", "project"]
+percent = true
+
 [status]
+calendar = true
+devices = true
 keyboard = "never"
 
 [pill]
-at_rest = "date"
+at_rest = "dot"
+changes = true
 
 [alerts]
 agents = "all"
+downloads = true
 
 [ai]
-number = "week"
+both = true
 count = "used"
 detail = "marks"
