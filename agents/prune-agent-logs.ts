@@ -33,11 +33,12 @@ async function measure(path: string): Promise<Entry> {
   return { path, rel: basename(path), size, age }
 }
 
-// Screenshots are most of a log's size, and base64 barely compresses.
-const IMAGE = /(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]{500,}={0,2}/g
+// Base64 barely compresses. An image starts its string or data URL; the same letters deeper in are other data.
+const IMAGE = /(?<=["',])(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]{500,}={0,2}/g
 
 // Packs a log next to itself as .zst, which DuckDB reads directly, and keeps its date.
 async function pack({ path }: Entry) {
+  if (await Bun.file(`${path}.zst`).exists()) throw new Error("an earlier packed copy exists")
   const { atime, mtime } = await stat(path)
   const text = (await Bun.file(path).text()).replace(IMAGE, "[image removed]")
   await Bun.write(`${path}.tmp`, await Bun.zstdCompress(text, { level: 9 }))
@@ -50,14 +51,14 @@ async function claudeCategories(): Promise<Category[]> {
   const logs: Entry[] = []
   const media: Entry[] = []
   for (const f of await walk(claudeProjects)) {
-    if (f.age < 7 * DAY || f.path.endsWith(".zst")) continue
+    if (f.age < 7 * DAY) continue
     const dirs = f.rel.split(/[\\/]/).slice(0, -1)
-    if (dirs.includes("tool-results")) (/\.(txt|html|md|json)$/.test(f.path) ? logs : media).push(f)
-    else if (dirs.includes("subagents") && f.path.endsWith(".jsonl")) logs.push(f)
+    if (dirs.includes("subagents") && f.path.endsWith(".jsonl")) logs.push(f)
+    else if (dirs.includes("tool-results") && /\.(png|jpe?g|gif|webp|pdf|docx|xlsx|pptx)$/i.test(f.path)) media.push(f)
   }
   return [
     { name: "Claude subagent logs packed", items: logs, clean: pack },
-    { name: "Claude images and files removed", items: media, clean: ({ path }) => rm(path) },
+    { name: "Claude saved media removed", items: media, clean: ({ path }) => rm(path) },
   ]
 }
 
